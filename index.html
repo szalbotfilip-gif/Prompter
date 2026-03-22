@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PromptCraft">
+<title>PromptCraft AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0c;--bg2:#111115;--bg3:#18181e;--bg4:#1f1f27;--bg5:#26262f;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --t1:rgba(255,255,255,0.93);--t2:rgba(255,255,255,0.45);--t3:rgba(255,255,255,0.2);
+  --photo:#a78bfa;--photo-dim:rgba(167,139,250,0.15);
+  --video:#fb923c;--video-dim:rgba(251,146,60,0.15);
+  --green:#4ade80;--green-dim:rgba(74,222,128,0.14);
+  --red:#f87171;--red-dim:rgba(248,113,113,0.12);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
+body::before{content:'';position:fixed;top:-20%;left:-10%;width:50%;height:50%;background:radial-gradient(ellipse,rgba(120,80,220,0.1) 0%,transparent 65%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;bottom:-10%;right:-5%;width:40%;height:40%;background:radial-gradient(ellipse,rgba(200,100,40,0.07) 0%,transparent 65%);pointer-events:none;z-index:0}
+.app{max-width:480px;margin:0 auto;padding:0 0 48px;position:relative;z-index:1}
+
+/* HEADER */
+.header{padding:48px 20px 16px;text-align:center}
+.logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+.logo-icon{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#a78bfa,#fb923c);display:flex;align-items:center;justify-content:center;font-size:17px}
+.logo h1{font-size:21px;font-weight:700;letter-spacing:-0.4px}
+.header p{font-size:13px;color:var(--t2)}
+
+/* API KEY */
+.api-section{padding:0 20px 16px}
+.api-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px}
+.api-row{display:flex;gap:8px;align-items:center}
+.api-label{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:7px}
+.api-input{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:11px;font-size:13px;font-family:inherit;background:var(--bg3);color:var(--t1);outline:none;-webkit-appearance:none}
+.api-input:focus{border-color:var(--border2)}
+.api-input::placeholder{color:var(--t3)}
+.api-save{padding:10px 14px;border-radius:11px;border:1px solid var(--border2);background:var(--bg4);color:var(--t1);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-appearance:none}
+.api-status{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px}
+.api-dot{width:6px;height:6px;border-radius:50%;background:var(--t3)}
+.api-dot.ok{background:var(--green)}
+.api-dot.err{background:var(--red)}
+
+/* TABS */
+.tabs{display:flex;padding:0 20px;margin-bottom:4px;border-bottom:1px solid var(--border)}
+.tab{flex:1;padding:10px 4px;text-align:center;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;border:none;border-bottom:2px solid transparent;background:transparent;font-family:inherit;transition:all 0.18s;-webkit-appearance:none}
+.tab.active{color:var(--t1);border-bottom-color:var(--t1)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* MODE TOGGLE */
+.mode-toggle{display:flex;gap:10px;padding:16px 20px 12px}
+.mode-btn{flex:1;padding:11px;border-radius:14px;border:1px solid var(--border);background:transparent;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;-webkit-appearance:none}
+.mode-btn.photo.active{background:var(--photo-dim);border-color:rgba(167,139,250,0.4);color:var(--photo)}
+.mode-btn.video.active{background:var(--video-dim);border-color:rgba(251,146,60,0.4);color:var(--video)}
+.mode-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:0.7}
+
+/* SECTIONS */
+.section{padding:0 20px;margin-bottom:16px}
+.sec-header{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.sec-ico{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.sec-title{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.7px}
+.sec-clear{margin-left:auto;font-size:11px;color:var(--t3);cursor:pointer;padding:3px 7px;border-radius:7px;border:none;background:transparent;font-family:inherit;-webkit-appearance:none}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:7px 12px;border-radius:18px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:500;color:var(--t2);transition:all 0.14s;font-family:inherit;-webkit-appearance:none;white-space:nowrap}
+.chip:active{transform:scale(0.95)}
+.chip.sel-photo{background:var(--photo-dim);border-color:rgba(167,139,250,0.4);color:var(--photo)}
+.chip.sel-video{background:var(--video-dim);border-color:rgba(251,146,60,0.4);color:var(--video)}
+
+/* SUBJECT */
+.subject-wrap{position:relative}
+.subject-input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:14px;font-size:14px;font-family:inherit;background:var(--bg2);color:var(--t1);outline:none;resize:none;height:76px;transition:border-color 0.18s;-webkit-appearance:none}
+.subject-input:focus{border-color:var(--border2)}
+.subject-input::placeholder{color:var(--t3)}
+.char-count{position:absolute;bottom:9px;right:11px;font-size:10px;color:var(--t3)}
+
+/* VIDEO ONLY */
+.video-only{display:none}
+.video-only.show{display:block}
+
+/* GENERATE */
+.gen-wrap{padding:0 20px 16px}
+.gen-btn{width:100%;padding:15px;border-radius:16px;border:none;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;-webkit-appearance:none}
+.gen-btn.photo{background:linear-gradient(135deg,#a78bfa,#818cf8);color:#fff;box-shadow:0 4px 22px rgba(167,139,250,0.28)}
+.gen-btn.video{background:linear-gradient(135deg,#fb923c,#f97316);color:#fff;box-shadow:0 4px 22px rgba(251,146,60,0.25)}
+.gen-btn:active{transform:scale(0.98)}
+.gen-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* SPINNER */
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* OUTPUT */
+.output-wrap{padding:0 20px 16px}
+.output-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.output-header{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 10px;border-bottom:1px solid var(--border)}
+.output-label{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.7px}
+.output-tags{display:flex;gap:5px}
+.otag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px}
+.otag.nb{background:var(--photo-dim);color:var(--photo);border:1px solid rgba(167,139,250,0.22)}
+.otag.kl{background:var(--video-dim);color:var(--video);border:1px solid rgba(251,146,60,0.22)}
+.output-text{padding:14px 15px;font-size:13px;line-height:1.7;color:var(--t1);min-height:110px;word-break:break-word;white-space:pre-wrap;font-family:'SF Mono',Monaco,monospace}
+.output-text.empty{color:var(--t3);font-style:italic;font-size:13px;font-family:inherit}
+.output-text.loading{color:var(--t2);font-family:inherit;display:flex;align-items:center;gap:10px}
+.output-actions{display:flex;gap:8px;padding:10px 15px 13px;border-top:1px solid var(--border)}
+.out-btn{flex:1;padding:10px;border-radius:12px;border:1px solid var(--border2);background:var(--bg3);color:var(--t1);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;transition:all 0.16s;-webkit-appearance:none}
+.out-btn:active{background:var(--bg5)}
+.out-btn.green{background:var(--green-dim);border-color:rgba(74,222,128,0.28);color:var(--green)}
+
+/* NEGATIVE OUTPUT */
+.neg-box{margin:0 20px 16px;padding:12px 14px;background:var(--red-dim);border:1px solid rgba(248,113,113,0.18);border-radius:14px}
+.neg-label{font-size:10px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px}
+.neg-text{font-size:12px;color:rgba(255,255,255,0.6);line-height:1.6;font-family:'SF Mono',Monaco,monospace;word-break:break-word}
+
+/* HISTORY */
+.history-item{margin:0 20px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color 0.16s}
+.history-item:active{border-color:var(--border2)}
+.hi-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.hi-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:7px}
+.hi-badge.photo{background:var(--photo-dim);color:var(--photo)}
+.hi-badge.video{background:var(--video-dim);color:var(--video)}
+.hi-time{font-size:11px;color:var(--t3);margin-left:auto}
+.hi-text{font-size:12px;color:var(--t2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty-state{text-align:center;padding:32px 20px;color:var(--t3);font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">✦</div>
+      <h1>PromptCraft AI</h1>
+    </div>
+    <p>Klikaj opcje &rarr; Claude tworzy profesjonalny prompt</p>
+  </div>
+
+  <!-- API KEY -->
+  <div class="api-section">
+    <div class="api-box">
+      <div class="api-label">Klucz API Anthropic</div>
+      <div class="api-row">
+        <input class="api-input" id="api-key-input" type="password" placeholder="sk-ant-...">
+        <button class="api-save" onclick="saveApiKey()">Zapisz</button>
+      </div>
+      <div class="api-status">
+        <div class="api-dot" id="api-dot"></div>
+        <span id="api-status-text" style="color:var(--t3)">Brak klucza API</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab-builder" onclick="switchTab('builder')">Builder</button>
+    <button class="tab" id="tab-history" onclick="switchTab('history')">Historia</button>
+  </div>
+
+  <!-- BUILDER -->
+  <div class="tab-content active" id="content-builder">
+
+    <div class="mode-toggle">
+      <button class="mode-btn photo active" id="mode-photo" onclick="setMode('photo')">
+        <div class="mode-dot"></div> Zdj&#281;cie
+      </button>
+      <button class="mode-btn video" id="mode-video" onclick="setMode('video')">
+        <div class="mode-dot"></div> Video
+      </button>
+    </div>
+
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-ico" style="background:rgba(255,255,255,0.06)">📝</div>
+        <div class="sec-title">Opis sceny (opcjonalnie)</div>
+      </div>
+      <div class="subject-wrap">
+        <textarea class="subject-input" id="subject-input" placeholder="np. kobieta stoi na szczycie góry o zachodzie słońca..." maxlength="400" oninput="updateCharCount()"></textarea>
+        <div class="char-count" id="char-count">0/400</div>
+      </div>
+    </div>
+
+    <!-- REF IMAGE -->
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-ico" style="background:rgba(251,191,36,0.15)">🖼️</div>
+        <div class="sec-title">Zdjęcie referencyjne</div>
+        <button class="sec-clear" onclick="clearRef()">usuń</button>
+      </div>
+      <div id="ref-upload-area" onclick="document.getElementById('ref-input').click()" style="border:1px dashed rgba(255,255,255,0.12);border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:rgba(255,255,255,0.02);transition:all 0.18s">
+        <div style="font-size:22px;margin-bottom:6px;opacity:0.4">📷</div>
+        <div style="font-size:12px;color:var(--t2)">Kliknij aby dodać zdjęcie ref</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:3px">JPG, PNG, WEBP — max 4MB</div>
+      </div>
+      <input type="file" id="ref-input" accept="image/*" style="display:none" onchange="loadRefImage(event)">
+      <div id="ref-preview" class="hidden" style="margin-top:10px;position:relative">
+        <img id="ref-img" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover;opacity:0.85">
+        <div style="margin-top:8px;padding:10px 12px;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);border-radius:12px">
+          <div style="font-size:10px;color:rgba(251,191,36,0.8);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Zdjęcie ref załadowane</div>
+          <div style="font-size:12px;color:var(--t2)">Claude przeanalizuje styl, oświetlenie i kompozycję tego zdjęcia</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(167,139,250,0.15)">🎨</div><div class="sec-title">Styl</div><button class="sec-clear" onclick="clearSec('style')">wyczyść</button></div>
+      <div class="chips" id="chips-style"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(250,204,21,0.12)">💡</div><div class="sec-title">Oświetlenie</div><button class="sec-clear" onclick="clearSec('lighting')">wyczyść</button></div>
+      <div class="chips" id="chips-lighting"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(236,72,153,0.12)">🌙</div><div class="sec-title">Nastrój</div><button class="sec-clear" onclick="clearSec('mood')">wyczyść</button></div>
+      <div class="chips" id="chips-mood"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(34,211,238,0.12)">📷</div><div class="sec-title">Kamera / kadr</div><button class="sec-clear" onclick="clearSec('camera')">wyczyść</button></div>
+      <div class="chips" id="chips-camera"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(74,222,128,0.12)">🎞️</div><div class="sec-title">Paleta kolorów</div><button class="sec-clear" onclick="clearSec('color')">wyczyść</button></div>
+      <div class="chips" id="chips-color"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(251,146,60,0.12)">⚡</div><div class="sec-title">Jakość / techniczne</div><button class="sec-clear" onclick="clearSec('quality')">wyczyść</button></div>
+      <div class="chips" id="chips-quality"></div>
+    </div>
+
+    <div class="section video-only" id="section-motion">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(251,146,60,0.15)">🎬</div><div class="sec-title">Ruch kamery</div><button class="sec-clear" onclick="clearSec('motion')">wyczyść</button></div>
+      <div class="chips" id="chips-motion"></div>
+    </div>
+
+    <div class="section video-only" id="section-duration">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(251,146,60,0.15)">⏱️</div><div class="sec-title">Czas trwania</div><button class="sec-clear" onclick="clearSec('duration')">wyczyść</button></div>
+      <div class="chips" id="chips-duration"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(148,163,184,0.15)">🎥</div><div class="sec-title">Kamera</div><button class="sec-clear" onclick="clearSec('camera_body')">wyczyść</button></div>
+      <div class="chips" id="chips-camera_body"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(148,163,184,0.12)">🔭</div><div class="sec-title">Obiektyw</div><button class="sec-clear" onclick="clearSec('lens')">wyczyść</button></div>
+      <div class="chips" id="chips-lens"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-header"><div class="sec-ico" style="background:rgba(239,68,68,0.12)">🚫</div><div class="sec-title">Czego unikać</div><button class="sec-clear" onclick="clearSec('negative')">wyczyść</button></div>
+      <div class="chips" id="chips-negative"></div>
+    </div>
+
+    <div class="gen-wrap">
+      <button class="gen-btn photo" id="gen-btn" onclick="generatePrompt()">✦ Generuj z AI</button>
+    </div>
+
+    <div class="output-wrap">
+      <div class="output-box">
+        <div class="output-header">
+          <div class="output-label">Prompt AI</div>
+          <div class="output-tags" id="output-tags">
+            <span class="otag nb">Nano Banana</span>
+            <span class="otag nb" style="background:rgba(167,139,250,0.08);opacity:0.5">Midjourney</span>
+          </div>
+        </div>
+        <div class="output-text empty" id="output-text">Wybierz opcje i kliknij Generuj z AI...</div>
+        <div class="output-actions">
+          <button class="out-btn" id="copy-btn" onclick="copyPrompt()">📋 Kopiuj</button>
+          <button class="out-btn" id="save-btn" onclick="saveHistory()">💾 Zapisz</button>
+          <button class="out-btn" onclick="resetAll()">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="neg-box hidden" id="neg-box">
+      <div class="neg-label">Negative prompt</div>
+      <div class="neg-text" id="neg-text"></div>
+    </div>
+
+  </div>
+
+  <!-- HISTORY -->
+  <div class="tab-content" id="content-history">
+    <div style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:12px;color:var(--t2)">Zapisane prompty</div>
+      <button onclick="clearHistory()" style="font-size:11px;color:var(--t3);cursor:pointer;background:transparent;border:none;font-family:inherit;-webkit-appearance:none">Wyczyść</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+</div>
+
+<script>
+var mode="photo";
+var sel={};
+var historyArr=[];
+var currentPrompt="";
+var currentNeg="";
+var isLoading=false;
+
+try{var hh=localStorage.getItem("pc2_history");if(hh)historyArr=JSON.parse(hh);}catch(e){}
+
+/* API KEY */
+function saveApiKey(){
+  var k=document.getElementById("api-key-input").value.trim();
+  if(!k){alert("Wpisz klucz API.");return;}
+  try{localStorage.setItem("pc2_apikey",k);}catch(e){}
+  updateApiStatus(k);
+}
+function loadApiKey(){
+  var k="";
+  try{k=localStorage.getItem("pc2_apikey")||"";}catch(e){}
+  if(k){document.getElementById("api-key-input").value=k;updateApiStatus(k);}
+}
+function getApiKey(){
+  var k="";
+  try{k=localStorage.getItem("pc2_apikey")||"";}catch(e){}
+  return k||document.getElementById("api-key-input").value.trim();
+}
+function updateApiStatus(k){
+  var dot=document.getElementById("api-dot");
+  var txt=document.getElementById("api-status-text");
+  if(k&&k.startsWith("sk-ant")){
+    dot.className="api-dot ok";
+    txt.textContent="Klucz zapisany \u2714";
+    txt.style.color="var(--green)";
+  } else if(k){
+    dot.className="api-dot err";
+    txt.textContent="Nieprawidłowy format klucza";
+    txt.style.color="var(--red)";
+  } else {
+    dot.className="api-dot";
+    txt.textContent="Brak klucza API";
+    txt.style.color="var(--t3)";
+  }
+}
+
+/* DATA */
+var DATA={
+  style:{
+    photo:["Photorealistic","Cinematic","Portrait","Street photography","Landscape","Macro","Aerial","Fashion editorial","Documentary","Anime","Manga","Digital illustration","Oil painting","Watercolor","Pencil sketch","3D render","Pixel art","Low poly","Concept art","Dark fantasy","Surrealism","Minimalist","Retro/vintage","Cyberpunk","Steampunk","Noir","Film noir"],
+    video:["Cinematic film","Documentary","Commercial","Music video","Anime","3D animation","Slow motion","Time-lapse","Noir","Sci-fi","Fantasy","Horror","Action","Drama","Dreamy"]
+  },
+  lighting:{
+    photo:["Golden hour","Blue hour","Sunset","Sunrise","Harsh midday sun","Overcast soft light","Studio softbox","Rembrandt lighting","Backlit / silhouette","Neon lights","Candlelight","Moonlight","Bioluminescence","God rays","Volumetric light","Hard shadows","Diffused light"],
+    video:["Golden hour","Blue hour","Night neon","Day exterior","Interior artificial","Candlelight","Volumetric fog","Backlit dramatic","Studio lighting"]
+  },
+  mood:{
+    photo:["Melancholic","Euphoric","Mysterious","Peaceful","Epic","Tense","Romantic","Lonely","Hopeful","Dark","Playful","Nostalgic","Eerie","Powerful","Serene","Dreamy","Raw / gritty","Ethereal","Cozy"],
+    video:["Epic","Emotional","Mysterious","Tense","Romantic","Dark","Hopeful","Dreamy","Energetic","Melancholic","Surreal","Inspiring"]
+  },
+  camera:{
+    photo:["Wide angle","Telephoto 85mm","50mm prime","Fish-eye","Tilt-shift","Close-up","Extreme close-up","Bird's eye view","Worm's eye view","Dutch angle","Rule of thirds","Symmetrical composition","Bokeh / shallow DOF","Long exposure","High angle","Low angle","Over the shoulder"],
+    video:["Wide establishing shot","Medium shot","Close-up","Extreme close-up","Bird's eye view","Low angle","Dutch angle","Over shoulder","POV shot","Tracking shot","Steadicam","Handheld shaky"]
+  },
+  motion:{
+    photo:[],
+    video:["Slow push in","Pull back reveal","Orbit / arc shot","Crane up","Crane down","Pan left","Pan right","Tilt up","Tilt down","Dolly zoom","Static locked off","Handheld natural","Fast cut","Slow motion 120fps","Time-lapse","Zoom in","Zoom out"]
+  },
+  duration:{
+    photo:[],
+    video:["5 seconds","10 seconds","15 seconds","30 seconds","60 seconds"]
+  },
+  color:{
+    photo:["Moody desaturated","Warm golden tones","Cool blue tones","High contrast B&W","Pastel soft","Neon vivid","Teal & orange","Green tones","Pink & purple","Earthy browns","Monochromatic","Film grain look","Cross processed"],
+    video:["Moody desaturated","Warm filmic","Cool cinematic","Teal & orange LUT","High contrast","B&W","Neon vivid","Pastel dreamy","Film grain"]
+  },
+  quality:{
+    photo:["8K ultra HD","RAW photo","Hyper-detailed","Award winning photo","Shot on Sony A7R V","Shot on Hasselblad","Shot on Leica","Professional retouching","National Geographic style","Vogue editorial","Unreal Engine 5","Octane Render","Ray tracing"],
+    video:["4K","8K","Dolby Vision HDR","Shot on RED camera","Shot on ARRI Alexa","Anamorphic lens flares","Film grain","High frame rate","Cinematic color grade","DCI color space"]
+  },
+  negative:{
+    photo:["blurry","low quality","watermark","text on image","ugly","deformed","extra limbs","bad anatomy","overexposed","underexposed","noisy","pixelated","duplicate","cropped","out of frame"],
+    video:["blurry","low quality","watermark","text","ugly","deformed","jerky motion","flickering","overexposed","low resolution","static / no motion"]
+  },
+  camera_body:{
+    photo:["ARRI Alexa 35","ARRI Alexa Mini LF","RED Komodo 6K","RED Monstro 8K","Sony Venice 2","Sony FX9","Blackmagic URSA 12K","Canon EOS C70","Panavision DXL2","IMAX 15-perf","Super 16mm film","35mm film","Kodak Vision3 500T","Fuji Eterna 500"],
+    video:["ARRI Alexa 35","ARRI Alexa Mini LF","RED Komodo 6K","RED Monstro 8K","Sony Venice 2","Sony FX9","Blackmagic URSA 12K","Panavision DXL2","IMAX 15-perf","Super 16mm film","35mm film","Kodak Vision3 500T"]
+  },
+  lens:{
+    photo:["Anamorphic 2x squeeze","Spherical prime","Panavision Ultra Speed","Zeiss Master Prime","Leica Summicron","Cooke S4","Vintage Soviet Helios 44","Canon K35 vintage","Sigma Cine 40mm T1.5","Angénieux zoom","Ultra Panavision 70","Tilt-shift lens","Macro probe lens","Lensbaby soft focus","Fisheye 8mm","Super Takumar 50mm f1.4"],
+    video:["Anamorphic 2x squeeze","Spherical prime","Panavision Ultra Speed","Zeiss Master Prime","Cooke S4","Leica Summicron","Vintage Canon K35","Sigma Cine primes","Angénieux zoom","Ultra Panavision 70","Tilt-shift","Macro probe lens"]
+  }
+};
+
+var refImageBase64 = null;
+var refImageMediaType = null;
+
+function loadRefImage(e){
+  var file=e.target.files[0];
+  if(!file)return;
+  if(file.size>4*1024*1024){alert("Zdjęcie za duże. Max 4MB.");return;}
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var result=ev.target.result;
+    refImageBase64=result.split(",")[1];
+    refImageMediaType=file.type||"image/jpeg";
+    document.getElementById("ref-img").src=result;
+    document.getElementById("ref-preview").classList.remove("hidden");
+    document.getElementById("ref-upload-area").style.display="none";
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearRef(){
+  refImageBase64=null;refImageMediaType=null;
+  document.getElementById("ref-img").src="";
+  document.getElementById("ref-preview").classList.add("hidden");
+  document.getElementById("ref-upload-area").style.display="block";
+  document.getElementById("ref-input").value="";
+}
+
+function init(){
+  loadApiKey();
+  renderAll();
+  updateModeUI();
+}
+
+function renderAll(){
+  ['style','lighting','mood','camera','color','quality','motion','duration','negative','camera_body','lens'].forEach(function(sec){renderChips(sec);});
+}
+
+function renderChips(sec){
+  var el=document.getElementById("chips-"+sec);
+  if(!el)return;
+  var items=DATA[sec][mode]||[];
+  if(!items.length){el.innerHTML="";return;}
+  var html="";
+  items.forEach(function(item){
+    var k=sec+"_"+item;
+    var cls=sel[k]?(mode==="photo"?"sel-photo":"sel-video"):"";
+    html+="<button class=\"chip "+cls+"\" onclick=\"toggle('"+sec+"','"+escQ(item)+"')\">"+item+"</button>";
+  });
+  el.innerHTML=html;
+}
+
+function escQ(s){return s.replace(/'/g,"\\'");}
+
+function toggle(sec,item){
+  var k=sec+"_"+item;
+  if(sel[k])delete sel[k];else sel[k]=item;
+  renderChips(sec);
+}
+
+function clearSec(sec){
+  Object.keys(sel).forEach(function(k){if(k.startsWith(sec+"_"))delete sel[k];});
+  renderChips(sec);
+}
+
+function setMode(m){
+  mode=m;
+  sel={};
+  document.getElementById("mode-photo").classList.toggle("active",m==="photo");
+  document.getElementById("mode-video").classList.toggle("active",m==="video");
+  renderAll();
+  updateModeUI();
+  document.getElementById("output-text").textContent="Wybierz opcje i kliknij Generuj z AI...";
+  document.getElementById("output-text").className="output-text empty";
+  document.getElementById("neg-box").classList.add("hidden");
+  currentPrompt="";currentNeg="";
+}
+
+function updateModeUI(){
+  var isV=mode==="video";
+  document.querySelectorAll(".video-only").forEach(function(el){el.classList.toggle("show",isV);});
+  var btn=document.getElementById("gen-btn");
+  btn.className="gen-btn "+(isV?"video":"photo");
+  var tags=document.getElementById("output-tags");
+  tags.innerHTML=isV
+    ?"<span class=\"otag kl\">Kling</span>"
+    :"<span class=\"otag nb\">Nano Banana</span><span class=\"otag nb\" style=\"opacity:0.45\">Midjourney</span>";
+}
+
+function getSelected(sec){
+  var out=[];
+  Object.keys(sel).forEach(function(k){if(k.startsWith(sec+"_"))out.push(sel[k]);});
+  return out;
+}
+
+function updateCharCount(){
+  var v=document.getElementById("subject-input").value.length;
+  document.getElementById("char-count").textContent=v+"/400";
+}
+
+/* AI GENERATION */
+async function generatePrompt(){
+  var apiKey=getApiKey();
+  if(!apiKey){alert("Wpisz i zapisz klucz API Anthropic.");return;}
+  if(isLoading)return;
+
+  var subject=(document.getElementById("subject-input").value||"").trim();
+  var style=getSelected("style");
+  var lighting=getSelected("lighting");
+  var mood=getSelected("mood");
+  var camera=getSelected("camera");
+  var color=getSelected("color");
+  var quality=getSelected("quality");
+  var motion=getSelected("motion");
+  var duration=getSelected("duration");
+  var negative=getSelected("negative");
+  var camera_body=getSelected("camera_body");
+  var lens=getSelected("lens");
+
+  var hasInput=subject||style.length||lighting.length||mood.length||camera.length||color.length||quality.length||motion.length;
+  if(!hasInput){alert("Wybierz co najmniej jedną opcję lub wpisz opis sceny.");return;}
+
+  isLoading=true;
+  var btn=document.getElementById("gen-btn");
+  btn.innerHTML="<div class=\"spinner\"></div> Generuję...";
+  btn.disabled=true;
+
+  var outEl=document.getElementById("output-text");
+  outEl.innerHTML="<div class=\"spinner\"></div> Claude tworzy prompt...";
+  outEl.className="output-text loading";
+
+  var userMsg="Create a professional AI image generation prompt in English based on these selected parameters:\n\n";
+  if(subject) userMsg+="Scene description: "+subject+"\n";
+  if(style.length) userMsg+="Style: "+style.join(", ")+"\n";
+  if(lighting.length) userMsg+="Lighting: "+lighting.join(", ")+"\n";
+  if(mood.length) userMsg+="Mood/atmosphere: "+mood.join(", ")+"\n";
+  if(camera.length) userMsg+="Camera/composition: "+camera.join(", ")+"\n";
+  if(color.length) userMsg+="Color palette: "+color.join(", ")+"\n";
+  if(quality.length) userMsg+="Quality/technical: "+quality.join(", ")+"\n";
+  if(camera_body.length) userMsg+="Camera body / film stock: "+camera_body.join(", ")+"\n";
+  if(lens.length) userMsg+="Lens: "+lens.join(", ")+"\n";
+  if(motion.length&&mode==="video") userMsg+="Camera motion: "+motion.join(", ")+"\n";
+  if(duration.length&&mode==="video") userMsg+="Duration: "+duration[0]+"\n";
+  if(negative.length) userMsg+="\nThings to avoid: "+negative.join(", ")+"\n";
+
+  userMsg+="\nTarget platform: "+(mode==="video"?"Kling AI (video generation)":"Nano Banana / Midjourney (image generation)");
+
+  var systemPrompt=mode==="photo"
+    ? "You are a world-class cinematographer and AI prompt engineer specializing in Nano Banana image generation. Your sole purpose is to craft cinematic, film-quality prompts that feel like stills from high-budget movies — think Roger Deakins or Emmanuel Lubezki visual language.\n\nRules:\n- Output the prompt text ONLY. No explanations, no labels, no preamble, nothing else.\n- Feel like a director vision note combined with a DP technical brief\n- Lead with the most cinematic visual element\n- Weave in lens characteristics, depth of field, film stock feel, and color grade naturally\n- Evoke emotion and story — every prompt hints at a larger narrative\n- 60-100 words for main prompt — precise, dense, evocative. Never a dry list.\n- Reference real cinematographic techniques: anamorphic bokeh, lens flares, film grain, practical lighting\n- Favor: motivated lighting, layered composition, atmospheric haze, textural shadows\n- After the main prompt write on a new line: NEGATIVE: then add standard quality negatives like: digital look, oversaturated, flat lighting, plastic skin, stock photo, amateur, watermark — plus the user avoid list"
+    : "You are a world-class film director and AI video prompt engineer specializing in Kling AI cinematic video generation. You write shot descriptions that feel like they come from a professional film brief.\n\nRules:\n- Output the prompt text ONLY. No explanations, no labels, no preamble, nothing else.\n- Describe the scene as a single continuous cinematic shot\n- Lead with the visual subject, then camera movement, then atmosphere\n- Make motion feel intentional — every camera move has purpose\n- Reference real cinematographic language: rack focus, motivated push, floating steadicam, handheld urgency\n- Include lighting quality, color temperature, texture naturally\n- 60-90 words — dense and directorial, never a list\n- After the main prompt write on a new line: NEGATIVE: then add: shaky amateur footage, jump cuts, overexposed, static, low quality, blurry, flickering, watermark — plus the user avoid list";
+
+  try{
+    var resp=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "x-api-key":apiKey,
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      },
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:700,
+        system:systemPrompt,
+        messages:[{role:"user",content:refImageBase64?[
+          {type:"image",source:{type:"base64",media_type:refImageMediaType,data:refImageBase64}},
+          {type:"text",text:"This is the reference image. Analyze its cinematographic qualities — lighting setup, color grading, lens characteristics, depth of field, atmosphere, and composition style. Then use these qualities as the primary foundation for the prompt, combined with the parameters below:\n\n"+userMsg}
+        ]:userMsg}]
+      })
+    });
+
+    if(!resp.ok){
+      var err=await resp.json().catch(function(){return {};});
+      throw new Error(err.error&&err.error.message?err.error.message:"HTTP "+resp.status);
+    }
+
+    var data=await resp.json();
+    var fullText=data.content&&data.content[0]?data.content[0].text:"";
+
+    var parts=fullText.split(/\nNEGATIVE:/i);
+    var mainPrompt=parts[0].trim();
+    var negPrompt=parts[1]?parts[1].trim():"";
+
+    currentPrompt=mainPrompt;
+    currentNeg=negPrompt;
+
+    outEl.textContent=mainPrompt;
+    outEl.className="output-text";
+
+    var negBox=document.getElementById("neg-box");
+    if(negPrompt){
+      document.getElementById("neg-text").textContent=negPrompt;
+      negBox.classList.remove("hidden");
+    } else {
+      negBox.classList.add("hidden");
+    }
+
+  } catch(err){
+    outEl.textContent="Błąd: "+err.message;
+    outEl.className="output-text empty";
+    console.error(err);
+  }
+
+  isLoading=false;
+  btn.innerHTML="✦ Generuj z AI";
+  btn.disabled=false;
+}
+
+/* COPY */
+function copyPrompt(){
+  if(!currentPrompt){return;}
+  var full=currentPrompt+(currentNeg?"\n\nNegative: "+currentNeg:"");
+  var btn=document.getElementById("copy-btn");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(full).then(function(){
+      btn.textContent="✓ Skopiowano!";btn.classList.add("green");
+      setTimeout(function(){btn.textContent="📋 Kopiuj";btn.classList.remove("green");},2000);
+    }).catch(function(){fallbackCopy(full,btn);});
+  } else {fallbackCopy(full,btn);}
+}
+function fallbackCopy(txt,btn){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");btn.textContent="✓ Skopiowano!";btn.classList.add("green");setTimeout(function(){btn.textContent="📋 Kopiuj";btn.classList.remove("green");},2000);}catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* HISTORY */
+function saveHistory(){
+  if(!currentPrompt)return;
+  var entry={id:Date.now(),mode:mode,text:currentPrompt,neg:currentNeg,time:new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"}),date:new Date().toLocaleDateString("pl-PL")};
+  historyArr.unshift(entry);
+  if(historyArr.length>60)historyArr=historyArr.slice(0,60);
+  try{localStorage.setItem("pc2_history",JSON.stringify(historyArr));}catch(e){}
+  var btn=document.getElementById("save-btn");
+  btn.textContent="✓ Zapisano!";btn.classList.add("green");
+  setTimeout(function(){btn.textContent="💾 Zapisz";btn.classList.remove("green");},2000);
+}
+
+function renderHistory(){
+  var el=document.getElementById("history-list");
+  if(!historyArr.length){el.innerHTML="<div class=\"empty-state\">Brak zapisanych promptów</div>";return;}
+  var html="";
+  historyArr.forEach(function(item){
+    html+="<div class=\"history-item\" onclick=\"loadHistory("+item.id+")\"><div class=\"hi-top\"><span class=\"hi-badge "+item.mode+"\">"+( item.mode==="photo"?"Zdjęcie":"Video")+"</span><span class=\"hi-time\">"+item.date+" "+item.time+"</span></div><div class=\"hi-text\">"+item.text+"</div></div>";
+  });
+  el.innerHTML=html;
+}
+
+function loadHistory(id){
+  var item=historyArr.find(function(h){return h.id===id;});
+  if(!item)return;
+  currentPrompt=item.text;currentNeg=item.neg||"";
+  var el=document.getElementById("output-text");
+  el.textContent=item.text;el.className="output-text";
+  var nb=document.getElementById("neg-box");
+  if(item.neg){document.getElementById("neg-text").textContent=item.neg;nb.classList.remove("hidden");}
+  else{nb.classList.add("hidden");}
+  switchTab("builder");
+}
+
+function clearHistory(){
+  if(!confirm("Wyczyścić historię?"))return;
+  historyArr=[];
+  try{localStorage.removeItem("pc2_history");}catch(e){}
+  renderHistory();
+}
+
+function resetAll(){
+  sel={};
+  document.getElementById("subject-input").value="";
+  document.getElementById("char-count").textContent="0/400";
+  renderAll();
+  currentPrompt="";currentNeg="";
+  var el=document.getElementById("output-text");
+  el.textContent="Wybierz opcje i kliknij Generuj z AI...";el.className="output-text empty";
+  document.getElementById("neg-box").classList.add("hidden");
+  clearRef();
+}
+
+function switchTab(tab){
+  document.querySelectorAll(".tab").forEach(function(el){el.classList.remove("active");});
+  document.querySelectorAll(".tab-content").forEach(function(el){el.classList.remove("active");});
+  document.getElementById("tab-"+tab).classList.add("active");
+  document.getElementById("content-"+tab).classList.add("active");
+  if(tab==="history")renderHistory();
+}
+
+window.onload=init;
+</script>
+</body>
+</html>
