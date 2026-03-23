@@ -2,12 +2,10 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PromptCraft">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptCraft AI</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#0a0a0c;--bg2:#111115;--bg3:#18181e;--bg4:#1f1f27;--bg5:#26262f;
   --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
@@ -16,668 +14,428 @@
   --video:#fb923c;--video-dim:rgba(251,146,60,0.15);
   --green:#4ade80;--green-dim:rgba(74,222,128,0.14);
   --red:#f87171;--red-dim:rgba(248,113,113,0.12);
+  --lw:390px;
 }
-body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
-body::before{content:'';position:fixed;top:-20%;left:-10%;width:50%;height:50%;background:radial-gradient(ellipse,rgba(120,80,220,0.1) 0%,transparent 65%);pointer-events:none;z-index:0}
-body::after{content:'';position:fixed;bottom:-10%;right:-5%;width:40%;height:40%;background:radial-gradient(ellipse,rgba(200,100,40,0.07) 0%,transparent 65%);pointer-events:none;z-index:0}
-.app{max-width:480px;margin:0 auto;padding:0 0 48px;position:relative;z-index:1}
-
-/* HEADER */
-.header{padding:48px 20px 16px;text-align:center}
-.logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
-.logo-icon{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#a78bfa,#fb923c);display:flex;align-items:center;justify-content:center;font-size:17px}
-.logo h1{font-size:21px;font-weight:700;letter-spacing:-0.4px}
-.header p{font-size:13px;color:var(--t2)}
-
-/* API KEY */
-.api-section{padding:0 20px 16px}
-.api-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px}
-.api-row{display:flex;gap:8px;align-items:center}
-.api-label{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:7px}
-.api-input{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:11px;font-size:13px;font-family:inherit;background:var(--bg3);color:var(--t1);outline:none;-webkit-appearance:none}
-.api-input:focus{border-color:var(--border2)}
-.api-input::placeholder{color:var(--t3)}
-.api-save{padding:10px 14px;border-radius:11px;border:1px solid var(--border2);background:var(--bg4);color:var(--t1);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-appearance:none}
-.api-status{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px}
-.api-dot{width:6px;height:6px;border-radius:50%;background:var(--t3)}
-.api-dot.ok{background:var(--green)}
-.api-dot.err{background:var(--red)}
-
-/* TABS */
-.tabs{display:flex;padding:0 20px;margin-bottom:4px;border-bottom:1px solid var(--border)}
-.tab{flex:1;padding:10px 4px;text-align:center;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;border:none;border-bottom:2px solid transparent;background:transparent;font-family:inherit;transition:all 0.18s;-webkit-appearance:none}
-.tab.active{color:var(--t1);border-bottom-color:var(--t1)}
-.tab-content{display:none}
-.tab-content.active{display:block}
-
-/* MODE TOGGLE */
-.mode-toggle{display:flex;gap:10px;padding:16px 20px 12px}
-.mode-btn{flex:1;padding:11px;border-radius:14px;border:1px solid var(--border);background:transparent;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;-webkit-appearance:none}
-.mode-btn.photo.active{background:var(--photo-dim);border-color:rgba(167,139,250,0.4);color:var(--photo)}
-.mode-btn.video.active{background:var(--video-dim);border-color:rgba(251,146,60,0.4);color:var(--video)}
-.mode-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:0.7}
-
-/* SECTIONS */
-.section{padding:0 20px;margin-bottom:16px}
-.sec-header{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-.sec-ico{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
-.sec-title{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.7px}
-.sec-clear{margin-left:auto;font-size:11px;color:var(--t3);cursor:pointer;padding:3px 7px;border-radius:7px;border:none;background:transparent;font-family:inherit;-webkit-appearance:none}
-
-/* CHIPS */
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:7px 12px;border-radius:18px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:500;color:var(--t2);transition:all 0.14s;font-family:inherit;-webkit-appearance:none;white-space:nowrap}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);color:var(--t1);height:100vh;overflow:hidden}
+body::before{content:'';position:fixed;top:-20%;left:-10%;width:50%;height:50%;background:radial-gradient(ellipse,rgba(120,80,220,0.08) 0%,transparent 65%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;bottom:-10%;right:-5%;width:40%;height:40%;background:radial-gradient(ellipse,rgba(200,100,40,0.06) 0%,transparent 65%);pointer-events:none;z-index:0}
+.layout{display:flex;height:100vh;position:relative;z-index:1}
+.lpanel{width:var(--lw);min-width:var(--lw);height:100vh;display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--bg2)}
+.lhdr{padding:18px 18px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.logo-row{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.logo-ico{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#a78bfa,#fb923c);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.logo-row h1{font-size:16px;font-weight:700;letter-spacing:-0.2px}
+.logo-row p{font-size:11px;color:var(--t2);margin-top:1px}
+.mode-toggle{display:flex;gap:7px}
+.mbtn{flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);background:transparent;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center;gap:5px;transition:all 0.15s}
+.mbtn.photo.active{background:var(--photo-dim);border-color:rgba(167,139,250,0.4);color:var(--photo)}
+.mbtn.video.active{background:var(--video-dim);border-color:rgba(251,146,60,0.4);color:var(--video)}
+.mdot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:0.7}
+.lscroll{flex:1;overflow-y:auto;padding:14px 18px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.07) transparent}
+.lscroll::-webkit-scrollbar{width:3px}
+.lscroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.07);border-radius:2px}
+.api-box{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:13px}
+.api-lbl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px}
+.api-row{display:flex;gap:6px}
+.api-inp{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:9px;font-size:12px;font-family:inherit;background:var(--bg4);color:var(--t1);outline:none}
+.api-inp:focus{border-color:var(--border2)}
+.api-inp::placeholder{color:var(--t3)}
+.api-save{padding:8px 11px;border-radius:9px;border:1px solid var(--border2);background:var(--bg5);color:var(--t1);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+.api-status{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:10px}
+.adot{width:5px;height:5px;border-radius:50%;background:var(--t3)}
+.adot.ok{background:var(--green)}
+.adot.err{background:var(--red)}
+.flbl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px}
+.subject-wrap{position:relative;margin-bottom:12px}
+.subj{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-size:13px;font-family:inherit;background:var(--bg3);color:var(--t1);outline:none;resize:none;height:68px;transition:border-color 0.15s}
+.subj:focus{border-color:var(--border2)}
+.subj::placeholder{color:var(--t3)}
+.cc{position:absolute;bottom:7px;right:9px;font-size:10px;color:var(--t3)}
+.ref-area{border:1px dashed rgba(255,255,255,0.09);border-radius:11px;padding:13px;text-align:center;cursor:pointer;background:rgba(255,255,255,0.02);margin-bottom:12px;transition:all 0.15s}
+.ref-area:hover{border-color:rgba(255,255,255,0.16);background:rgba(255,255,255,0.04)}
+.ref-prev{margin-bottom:12px}
+.ref-img{width:100%;height:130px;object-fit:cover;border-radius:9px;opacity:0.83;display:block}
+.ref-info{margin-top:6px;padding:8px 10px;background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.14);border-radius:9px;display:flex;align-items:center;justify-content:space-between}
+.ref-info p{font-size:10px;color:rgba(251,191,36,0.65)}
+.ref-clr{font-size:10px;color:var(--t3);cursor:pointer;background:transparent;border:none;font-family:inherit}
+.gbtn{width:100%;padding:12px;border-radius:12px;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:12px}
+.gbtn.photo{background:linear-gradient(135deg,#a78bfa,#818cf8);color:#fff;box-shadow:0 3px 16px rgba(167,139,250,0.22)}
+.gbtn.video{background:linear-gradient(135deg,#fb923c,#f97316);color:#fff;box-shadow:0 3px 16px rgba(251,146,60,0.2)}
+.gbtn:active{transform:scale(0.98)}
+.gbtn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+.outbox{background:var(--bg3);border:1px solid var(--border);border-radius:13px;overflow:hidden}
+.outhdr{display:flex;align-items:center;justify-content:space-between;padding:9px 12px 7px;border-bottom:1px solid var(--border)}
+.outlbl{font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.6px}
+.otags{display:flex;gap:4px}
+.otag{font-size:10px;font-weight:600;padding:2px 6px;border-radius:6px}
+.otag.nb{background:var(--photo-dim);color:var(--photo);border:1px solid rgba(167,139,250,0.18)}
+.otag.kl{background:var(--video-dim);color:var(--video);border:1px solid rgba(251,146,60,0.18)}
+.outtxt{padding:10px 12px;font-size:12px;line-height:1.65;color:var(--t1);min-height:85px;word-break:break-word;white-space:pre-wrap;font-family:'SF Mono',Monaco,monospace}
+.outtxt.empty{color:var(--t3);font-style:italic;font-family:inherit;font-size:11px}
+.outtxt.loading{color:var(--t2);font-family:inherit;display:flex;align-items:center;gap:7px;font-size:11px}
+.outacts{display:flex;gap:5px;padding:7px 12px 10px;border-top:1px solid var(--border)}
+.obtn{flex:1;padding:7px;border-radius:9px;border:1px solid var(--border2);background:var(--bg4);color:var(--t1);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:4px;transition:all 0.14s}
+.obtn:active{background:var(--bg5)}
+.obtn.green{background:var(--green-dim);border-color:rgba(74,222,128,0.22);color:var(--green)}
+.negbox{margin-top:9px;padding:9px 12px;background:var(--red-dim);border:1px solid rgba(248,113,113,0.13);border-radius:11px}
+.neglbl{font-size:10px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.negtxt{font-size:11px;color:rgba(255,255,255,0.5);line-height:1.6;font-family:'SF Mono',Monaco,monospace;word-break:break-word}
+.rpanel{flex:1;height:100vh;overflow-y:auto;padding:22px 26px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.06) transparent}
+.rpanel::-webkit-scrollbar{width:4px}
+.rpanel::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.06);border-radius:2px}
+.rhdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.rhdr h2{font-size:15px;font-weight:600;letter-spacing:-0.2px}
+.rhdr p{font-size:11px;color:var(--t2);margin-top:2px}
+.hbtn{font-size:11px;padding:6px 13px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--t2);cursor:pointer;font-family:inherit;transition:all 0.15s;white-space:nowrap}
+.hbtn.active{background:var(--bg3);border-color:var(--border2);color:var(--t1)}
+.sec{margin-bottom:20px}
+.sechdr{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.secico{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+.sectitle{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.6px}
+.secclr{margin-left:auto;font-size:10px;color:var(--t3);cursor:pointer;padding:2px 6px;border-radius:5px;border:none;background:transparent;font-family:inherit}
+.secclr:hover{color:var(--t2)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:5px 11px;border-radius:16px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:500;color:var(--t2);transition:all 0.12s;font-family:inherit;white-space:nowrap}
+.chip:hover{border-color:var(--border2);color:var(--t1)}
 .chip:active{transform:scale(0.95)}
-.chip.sel-photo{background:var(--photo-dim);border-color:rgba(167,139,250,0.4);color:var(--photo)}
-.chip.sel-video{background:var(--video-dim);border-color:rgba(251,146,60,0.4);color:var(--video)}
-
-/* SUBJECT */
-.subject-wrap{position:relative}
-.subject-input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:14px;font-size:14px;font-family:inherit;background:var(--bg2);color:var(--t1);outline:none;resize:none;height:76px;transition:border-color 0.18s;-webkit-appearance:none}
-.subject-input:focus{border-color:var(--border2)}
-.subject-input::placeholder{color:var(--t3)}
-.char-count{position:absolute;bottom:9px;right:11px;font-size:10px;color:var(--t3)}
-
-/* VIDEO ONLY */
-.video-only{display:none}
-.video-only.show{display:block}
-
-/* GENERATE */
-.gen-wrap{padding:0 20px 16px}
-.gen-btn{width:100%;padding:15px;border-radius:16px;border:none;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;-webkit-appearance:none}
-.gen-btn.photo{background:linear-gradient(135deg,#a78bfa,#818cf8);color:#fff;box-shadow:0 4px 22px rgba(167,139,250,0.28)}
-.gen-btn.video{background:linear-gradient(135deg,#fb923c,#f97316);color:#fff;box-shadow:0 4px 22px rgba(251,146,60,0.25)}
-.gen-btn:active{transform:scale(0.98)}
-.gen-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
-
-/* SPINNER */
-.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+.chip.sp{background:var(--photo-dim);border-color:rgba(167,139,250,0.38);color:var(--photo)}
+.chip.sv{background:var(--video-dim);border-color:rgba(251,146,60,0.38);color:var(--video)}
+.vonly{display:none}
+.vonly.show{display:block}
+.divdr{height:1px;background:var(--border);margin-bottom:20px}
+.hpanel{display:none}
+.hpanel.show{display:block}
+.bpanel{display:block}
+.bpanel.hide{display:none}
+.hi{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:7px;cursor:pointer;transition:border-color 0.14s}
+.hi:hover{border-color:var(--border2)}
+.hitop{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.hibadge{font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px}
+.hibadge.photo{background:var(--photo-dim);color:var(--photo)}
+.hibadge.video{background:var(--video-dim);color:var(--video)}
+.hitime{font-size:10px;color:var(--t3);margin-left:auto}
+.hitxt{font-size:11px;color:var(--t2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty-state{text-align:center;padding:40px;color:var(--t3);font-size:12px}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,0.22);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
 @keyframes spin{to{transform:rotate(360deg)}}
-
-/* OUTPUT */
-.output-wrap{padding:0 20px 16px}
-.output-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;overflow:hidden}
-.output-header{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 10px;border-bottom:1px solid var(--border)}
-.output-label{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.7px}
-.output-tags{display:flex;gap:5px}
-.otag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px}
-.otag.nb{background:var(--photo-dim);color:var(--photo);border:1px solid rgba(167,139,250,0.22)}
-.otag.kl{background:var(--video-dim);color:var(--video);border:1px solid rgba(251,146,60,0.22)}
-.output-text{padding:14px 15px;font-size:13px;line-height:1.7;color:var(--t1);min-height:110px;word-break:break-word;white-space:pre-wrap;font-family:'SF Mono',Monaco,monospace}
-.output-text.empty{color:var(--t3);font-style:italic;font-size:13px;font-family:inherit}
-.output-text.loading{color:var(--t2);font-family:inherit;display:flex;align-items:center;gap:10px}
-.output-actions{display:flex;gap:8px;padding:10px 15px 13px;border-top:1px solid var(--border)}
-.out-btn{flex:1;padding:10px;border-radius:12px;border:1px solid var(--border2);background:var(--bg3);color:var(--t1);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;transition:all 0.16s;-webkit-appearance:none}
-.out-btn:active{background:var(--bg5)}
-.out-btn.green{background:var(--green-dim);border-color:rgba(74,222,128,0.28);color:var(--green)}
-
-/* NEGATIVE OUTPUT */
-.neg-box{margin:0 20px 16px;padding:12px 14px;background:var(--red-dim);border:1px solid rgba(248,113,113,0.18);border-radius:14px}
-.neg-label{font-size:10px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px}
-.neg-text{font-size:12px;color:rgba(255,255,255,0.6);line-height:1.6;font-family:'SF Mono',Monaco,monospace;word-break:break-word}
-
-/* HISTORY */
-.history-item{margin:0 20px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color 0.16s}
-.history-item:active{border-color:var(--border2)}
-.hi-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.hi-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:7px}
-.hi-badge.photo{background:var(--photo-dim);color:var(--photo)}
-.hi-badge.video{background:var(--video-dim);color:var(--video)}
-.hi-time{font-size:11px;color:var(--t3);margin-left:auto}
-.hi-text{font-size:12px;color:var(--t2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.empty-state{text-align:center;padding:32px 20px;color:var(--t3);font-size:13px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<div class="app">
-
-  <div class="header">
-    <div class="logo">
-      <div class="logo-icon">✦</div>
-      <h1>PromptCraft AI</h1>
-    </div>
-    <p>Klikaj opcje &rarr; Claude tworzy profesjonalny prompt</p>
-  </div>
-
-  <!-- API KEY -->
-  <div class="api-section">
-    <div class="api-box">
-      <div class="api-label">Klucz API Anthropic</div>
-      <div class="api-row">
-        <input class="api-input" id="api-key-input" type="password" placeholder="sk-ant-...">
-        <button class="api-save" onclick="saveApiKey()">Zapisz</button>
+<div class="layout">
+  <div class="lpanel">
+    <div class="lhdr">
+      <div class="logo-row">
+        <div class="logo-ico">✦</div>
+        <div><h1>PromptCraft AI</h1><p>Soul Cinema &amp; Kling generator</p></div>
       </div>
-      <div class="api-status">
-        <div class="api-dot" id="api-dot"></div>
-        <span id="api-status-text" style="color:var(--t3)">Brak klucza API</span>
+      <div class="mode-toggle">
+        <button class="mbtn photo active" id="mode-photo" onclick="setMode('photo')"><div class="mdot"></div> Zdjęcie</button>
+        <button class="mbtn video" id="mode-video" onclick="setMode('video')"><div class="mdot"></div> Video</button>
       </div>
     </div>
-  </div>
-
-  <!-- TABS -->
-  <div class="tabs">
-    <button class="tab active" id="tab-builder" onclick="switchTab('builder')">Builder</button>
-    <button class="tab" id="tab-history" onclick="switchTab('history')">Historia</button>
-  </div>
-
-  <!-- BUILDER -->
-  <div class="tab-content active" id="content-builder">
-
-    <div class="mode-toggle">
-      <button class="mode-btn photo active" id="mode-photo" onclick="setMode('photo')">
-        <div class="mode-dot"></div> Zdj&#281;cie
-      </button>
-      <button class="mode-btn video" id="mode-video" onclick="setMode('video')">
-        <div class="mode-dot"></div> Video
-      </button>
-    </div>
-
-    <div class="section">
-      <div class="sec-header">
-        <div class="sec-ico" style="background:rgba(255,255,255,0.06)">📝</div>
-        <div class="sec-title">Opis sceny (opcjonalnie)</div>
+    <div class="lscroll">
+      <div class="api-box">
+        <div class="api-lbl">Klucz API Anthropic</div>
+        <div class="api-row">
+          <input class="api-inp" id="api-key-input" type="password" placeholder="sk-ant-...">
+          <button class="api-save" onclick="saveApiKey()">Zapisz</button>
+        </div>
+        <div class="api-status">
+          <div class="adot" id="api-dot"></div>
+          <span id="api-status-text" style="color:var(--t3)">Brak klucza</span>
+        </div>
       </div>
+      <div class="flbl">Opis sceny</div>
       <div class="subject-wrap">
-        <textarea class="subject-input" id="subject-input" placeholder="np. kobieta stoi na szczycie góry o zachodzie słońca..." maxlength="400" oninput="updateCharCount()"></textarea>
-        <div class="char-count" id="char-count">0/400</div>
+        <textarea class="subj" id="subject-input" placeholder="np. kobieta stoi na szczycie góry..." maxlength="400" oninput="updateCC()"></textarea>
+        <div class="cc" id="char-count">0/400</div>
       </div>
-    </div>
-
-    <!-- REF IMAGE -->
-    <div class="section">
-      <div class="sec-header">
-        <div class="sec-ico" style="background:rgba(251,191,36,0.15)">🖼️</div>
-        <div class="sec-title">Zdjęcie referencyjne</div>
-        <button class="sec-clear" onclick="clearRef()">usuń</button>
+      <div class="flbl">Zdjęcie referencyjne</div>
+      <div id="ref-area" class="ref-area" onclick="document.getElementById('ref-input').click()">
+        <div style="font-size:18px;margin-bottom:3px;opacity:0.28">📷</div>
+        <div style="font-size:11px;color:var(--t2)">Kliknij aby dodać zdjęcie ref</div>
+        <div style="font-size:10px;color:var(--t3);margin-top:1px">JPG, PNG — max 4MB</div>
       </div>
-      <div id="ref-upload-area" onclick="document.getElementById('ref-input').click()" style="border:1px dashed rgba(255,255,255,0.12);border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:rgba(255,255,255,0.02);transition:all 0.18s">
-        <div style="font-size:22px;margin-bottom:6px;opacity:0.4">📷</div>
-        <div style="font-size:12px;color:var(--t2)">Kliknij aby dodać zdjęcie ref</div>
-        <div style="font-size:11px;color:var(--t3);margin-top:3px">JPG, PNG, WEBP — max 4MB</div>
-      </div>
-      <input type="file" id="ref-input" accept="image/*" style="display:none" onchange="loadRefImage(event)">
-      <div id="ref-preview" class="hidden" style="margin-top:10px;position:relative">
-        <img id="ref-img" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover;opacity:0.85">
-        <div style="margin-top:8px;padding:10px 12px;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);border-radius:12px">
-          <div style="font-size:10px;color:rgba(251,191,36,0.8);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Zdjęcie ref załadowane</div>
-          <div style="font-size:12px;color:var(--t2)">Claude przeanalizuje styl, oświetlenie i kompozycję tego zdjęcia</div>
+      <input type="file" id="ref-input" accept="image/*" style="display:none" onchange="loadRef(event)">
+      <div id="ref-prev" class="ref-prev hidden">
+        <img id="ref-img" class="ref-img">
+        <div class="ref-info">
+          <p>Ref załadowane — Claude przeanalizuje styl</p>
+          <button class="ref-clr" onclick="clearRef()">Usuń</button>
         </div>
       </div>
-    </div>
-
-    <div class="section">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(167,139,250,0.15)">🎨</div><div class="sec-title">Styl</div><button class="sec-clear" onclick="clearSec('style')">wyczyść</button></div>
-      <div class="chips" id="chips-style"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(250,204,21,0.12)">💡</div><div class="sec-title">Oświetlenie</div><button class="sec-clear" onclick="clearSec('lighting')">wyczyść</button></div>
-      <div class="chips" id="chips-lighting"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(236,72,153,0.12)">🌙</div><div class="sec-title">Nastrój</div><button class="sec-clear" onclick="clearSec('mood')">wyczyść</button></div>
-      <div class="chips" id="chips-mood"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(34,211,238,0.12)">📷</div><div class="sec-title">Kamera / kadr</div><button class="sec-clear" onclick="clearSec('camera')">wyczyść</button></div>
-      <div class="chips" id="chips-camera"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(74,222,128,0.12)">🎞️</div><div class="sec-title">Paleta kolorów</div><button class="sec-clear" onclick="clearSec('color')">wyczyść</button></div>
-      <div class="chips" id="chips-color"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(251,146,60,0.12)">⚡</div><div class="sec-title">Jakość / techniczne</div><button class="sec-clear" onclick="clearSec('quality')">wyczyść</button></div>
-      <div class="chips" id="chips-quality"></div>
-    </div>
-
-    <div class="section video-only" id="section-motion">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(251,146,60,0.15)">🎬</div><div class="sec-title">Ruch kamery</div><button class="sec-clear" onclick="clearSec('motion')">wyczyść</button></div>
-      <div class="chips" id="chips-motion"></div>
-    </div>
-
-    <div class="section video-only" id="section-duration">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(251,146,60,0.15)">⏱️</div><div class="sec-title">Czas trwania</div><button class="sec-clear" onclick="clearSec('duration')">wyczyść</button></div>
-      <div class="chips" id="chips-duration"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(148,163,184,0.15)">🎥</div><div class="sec-title">Kamera</div><button class="sec-clear" onclick="clearSec('camera_body')">wyczyść</button></div>
-      <div class="chips" id="chips-camera_body"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(148,163,184,0.12)">🔭</div><div class="sec-title">Obiektyw</div><button class="sec-clear" onclick="clearSec('lens')">wyczyść</button></div>
-      <div class="chips" id="chips-lens"></div>
-    </div>
-
-    <div class="section">
-      <div class="sec-header"><div class="sec-ico" style="background:rgba(239,68,68,0.12)">🚫</div><div class="sec-title">Czego unikać</div><button class="sec-clear" onclick="clearSec('negative')">wyczyść</button></div>
-      <div class="chips" id="chips-negative"></div>
-    </div>
-
-    <div class="gen-wrap">
-      <button class="gen-btn photo" id="gen-btn" onclick="generatePrompt()">✦ Generuj z AI</button>
-    </div>
-
-    <div class="output-wrap">
-      <div class="output-box">
-        <div class="output-header">
-          <div class="output-label">Prompt AI</div>
-          <div class="output-tags" id="output-tags">
-            <span class="otag nb">Nano Banana</span>
-            <span class="otag nb" style="background:rgba(167,139,250,0.08);opacity:0.5">Midjourney</span>
-          </div>
+      <button class="gbtn photo" id="gen-btn" onclick="gen()">✦ Generuj prompt AI</button>
+      <div class="outbox">
+        <div class="outhdr">
+          <div class="outlbl">Prompt AI</div>
+          <div class="otags" id="otags"><span class="otag nb">Soul Cinema</span></div>
         </div>
-        <div class="output-text empty" id="output-text">Wybierz opcje i kliknij Generuj z AI...</div>
-        <div class="output-actions">
-          <button class="out-btn" id="copy-btn" onclick="copyPrompt()">📋 Kopiuj</button>
-          <button class="out-btn" id="save-btn" onclick="saveHistory()">💾 Zapisz</button>
-          <button class="out-btn" onclick="resetAll()">↺ Reset</button>
+        <div class="outtxt empty" id="out-txt">Wybierz opcje i kliknij Generuj...</div>
+        <div class="outacts">
+          <button class="obtn" id="copy-btn" onclick="copyP()">📋 Kopiuj</button>
+          <button class="obtn" id="save-btn" onclick="saveH()">💾 Zapisz</button>
+          <button class="obtn" onclick="resetAll()">↺ Reset</button>
         </div>
       </div>
+      <div class="negbox hidden" id="negbox">
+        <div class="neglbl">Negative prompt</div>
+        <div class="negtxt" id="negtxt"></div>
+      </div>
     </div>
-
-    <div class="neg-box hidden" id="neg-box">
-      <div class="neg-label">Negative prompt</div>
-      <div class="neg-text" id="neg-text"></div>
-    </div>
-
   </div>
 
-  <!-- HISTORY -->
-  <div class="tab-content" id="content-history">
-    <div style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between">
-      <div style="font-size:12px;color:var(--t2)">Zapisane prompty</div>
-      <button onclick="clearHistory()" style="font-size:11px;color:var(--t3);cursor:pointer;background:transparent;border:none;font-family:inherit;-webkit-appearance:none">Wyczyść</button>
+  <div class="rpanel">
+    <div class="rhdr">
+      <div><h2 id="rtitle">Opcje promptu</h2><p id="rsub">Wybierz parametry — Claude zbuduje profesjonalny prompt</p></div>
+      <button class="hbtn" id="hbtn" onclick="toggleH()">Historia</button>
     </div>
-    <div id="history-list"></div>
-  </div>
 
+    <div class="bpanel" id="bpanel">
+      <div class="sec">
+        <div class="sechdr"><div class="secico" style="background:rgba(34,211,238,0.14)">🎬</div><div class="sectitle">Kadr / ujęcie</div><button class="secclr" onclick="clrSec('shot')">wyczyść</button></div>
+        <div class="chips" id="chips-shot"></div>
+      </div>
+      <div class="divdr"></div>
+      <div class="sec">
+        <div class="sechdr"><div class="secico" style="background:rgba(250,204,21,0.11)">💡</div><div class="sectitle">Oświetlenie</div><button class="secclr" onclick="clrSec('lighting')">wyczyść</button></div>
+        <div class="chips" id="chips-lighting"></div>
+      </div>
+      <div class="divdr"></div>
+      <div class="sec">
+        <div class="sechdr"><div class="secico" style="background:rgba(236,72,153,0.11)">🌙</div><div class="sectitle">Nastrój</div><button class="secclr" onclick="clrSec('mood')">wyczyść</button></div>
+        <div class="chips" id="chips-mood"></div>
+      </div>
+      <div class="divdr"></div>
+      <div class="sec">
+        <div class="sechdr"><div class="secico" style="background:rgba(148,163,184,0.14)">🎥</div><div class="sectitle">Kamera</div><button class="secclr" onclick="clrSec('camera_body')">wyczyść</button></div>
+        <div class="chips" id="chips-camera_body"></div>
+      </div>
+      <div class="sec" id="sec-lens" style="display:none;margin-top:12px">
+        <div class="sechdr"><div class="secico" style="background:rgba(148,163,184,0.11)">🔭</div><div class="sectitle">Obiektyw</div><button class="secclr" onclick="clrSec('lens')">wyczyść</button></div>
+        <div class="chips" id="chips-lens"></div>
+      </div>
+      <div class="divdr"></div>
+      <div class="sec">
+        <div class="sechdr"><div class="secico" style="background:rgba(74,222,128,0.11)">🎞️</div><div class="sectitle">Paleta kolorów</div><button class="secclr" onclick="clrSec('color')">wyczyść</button></div>
+        <div class="chips" id="chips-color"></div>
+      </div>
+      <div class="divdr"></div>
+      <div class="sec vonly" id="sec-motion">
+        <div class="sechdr"><div class="secico" style="background:rgba(251,146,60,0.14)">🎬</div><div class="sectitle">Ruch kamery</div><button class="secclr" onclick="clrSec('motion')">wyczyść</button></div>
+        <div class="chips" id="chips-motion"></div>
+      </div>
+      <div class="sec vonly" id="sec-dur">
+        <div class="sechdr"><div class="secico" style="background:rgba(251,146,60,0.14)">⏱️</div><div class="sectitle">Czas trwania</div><button class="secclr" onclick="clrSec('duration')">wyczyść</button></div>
+        <div class="chips" id="chips-duration"></div>
+      </div>
+      <div class="divdr"></div>
+      <div class="sec">
+        <div class="sechdr"><div class="secico" style="background:rgba(239,68,68,0.11)">🚫</div><div class="sectitle">Czego unikać</div><button class="secclr" onclick="clrSec('negative')">wyczyść</button></div>
+        <div class="chips" id="chips-negative"></div>
+      </div>
+    </div>
+
+    <div class="hpanel" id="hpanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
+        <div style="font-size:12px;color:var(--t2)">Zapisane prompty</div>
+        <button onclick="clrH()" style="font-size:10px;color:var(--t3);cursor:pointer;background:transparent;border:none;font-family:inherit">Wyczyść wszystko</button>
+      </div>
+      <div id="hlist"></div>
+    </div>
+  </div>
 </div>
 
 <script>
-var mode="photo";
-var sel={};
-var historyArr=[];
-var currentPrompt="";
-var currentNeg="";
-var isLoading=false;
+var mode="photo",sel={},hist=[],curP="",curN="",loading=false,showH=false;
+var refB64=null,refMime=null;
+try{var hh=localStorage.getItem("pc4_h");if(hh)hist=JSON.parse(hh);}catch(e){}
 
-try{var hh=localStorage.getItem("pc2_history");if(hh)historyArr=JSON.parse(hh);}catch(e){}
+function saveApiKey(){var k=document.getElementById("api-key-input").value.trim();if(!k)return;try{localStorage.setItem("pc4_k",k);}catch(e){}updApi(k);}
+function loadApiKey(){var k="";try{k=localStorage.getItem("pc4_k")||"";}catch(e){}if(k){document.getElementById("api-key-input").value=k;updApi(k);}}
+function getKey(){var k="";try{k=localStorage.getItem("pc4_k")||"";}catch(e){}return k||document.getElementById("api-key-input").value.trim();}
+function updApi(k){var d=document.getElementById("api-dot"),t=document.getElementById("api-status-text");if(k&&k.startsWith("sk-ant")){d.className="adot ok";t.textContent="Klucz zapisany \u2714";t.style.color="var(--green)";}else if(k){d.className="adot err";t.textContent="Nieprawidłowy format";t.style.color="var(--red)";}else{d.className="adot";t.textContent="Brak klucza";t.style.color="var(--t3)";}}
 
-/* API KEY */
-function saveApiKey(){
-  var k=document.getElementById("api-key-input").value.trim();
-  if(!k){alert("Wpisz klucz API.");return;}
-  try{localStorage.setItem("pc2_apikey",k);}catch(e){}
-  updateApiStatus(k);
-}
-function loadApiKey(){
-  var k="";
-  try{k=localStorage.getItem("pc2_apikey")||"";}catch(e){}
-  if(k){document.getElementById("api-key-input").value=k;updateApiStatus(k);}
-}
-function getApiKey(){
-  var k="";
-  try{k=localStorage.getItem("pc2_apikey")||"";}catch(e){}
-  return k||document.getElementById("api-key-input").value.trim();
-}
-function updateApiStatus(k){
-  var dot=document.getElementById("api-dot");
-  var txt=document.getElementById("api-status-text");
-  if(k&&k.startsWith("sk-ant")){
-    dot.className="api-dot ok";
-    txt.textContent="Klucz zapisany \u2714";
-    txt.style.color="var(--green)";
-  } else if(k){
-    dot.className="api-dot err";
-    txt.textContent="Nieprawidłowy format klucza";
-    txt.style.color="var(--red)";
-  } else {
-    dot.className="api-dot";
-    txt.textContent="Brak klucza API";
-    txt.style.color="var(--t3)";
-  }
-}
-
-/* DATA */
-var DATA={
-  style:{
-    photo:["Photorealistic","Cinematic","Portrait","Street photography","Landscape","Macro","Aerial","Fashion editorial","Documentary","Anime","Manga","Digital illustration","Oil painting","Watercolor","Pencil sketch","3D render","Pixel art","Low poly","Concept art","Dark fantasy","Surrealism","Minimalist","Retro/vintage","Cyberpunk","Steampunk","Noir","Film noir"],
-    video:["Cinematic film","Documentary","Commercial","Music video","Anime","3D animation","Slow motion","Time-lapse","Noir","Sci-fi","Fantasy","Horror","Action","Drama","Dreamy"]
-  },
-  lighting:{
-    photo:["Golden hour","Blue hour","Sunset","Sunrise","Harsh midday sun","Overcast soft light","Studio softbox","Rembrandt lighting","Backlit / silhouette","Neon lights","Candlelight","Moonlight","Bioluminescence","God rays","Volumetric light","Hard shadows","Diffused light"],
-    video:["Golden hour","Blue hour","Night neon","Day exterior","Interior artificial","Candlelight","Volumetric fog","Backlit dramatic","Studio lighting"]
-  },
-  mood:{
-    photo:["Melancholic","Euphoric","Mysterious","Peaceful","Epic","Tense","Romantic","Lonely","Hopeful","Dark","Playful","Nostalgic","Eerie","Powerful","Serene","Dreamy","Raw / gritty","Ethereal","Cozy"],
-    video:["Epic","Emotional","Mysterious","Tense","Romantic","Dark","Hopeful","Dreamy","Energetic","Melancholic","Surreal","Inspiring"]
-  },
-  camera:{
-    photo:["Wide angle","Telephoto 85mm","50mm prime","Fish-eye","Tilt-shift","Close-up","Extreme close-up","Bird's eye view","Worm's eye view","Dutch angle","Rule of thirds","Symmetrical composition","Bokeh / shallow DOF","Long exposure","High angle","Low angle","Over the shoulder"],
-    video:["Wide establishing shot","Medium shot","Close-up","Extreme close-up","Bird's eye view","Low angle","Dutch angle","Over shoulder","POV shot","Tracking shot","Steadicam","Handheld shaky"]
-  },
-  motion:{
-    photo:[],
-    video:["Slow push in","Pull back reveal","Orbit / arc shot","Crane up","Crane down","Pan left","Pan right","Tilt up","Tilt down","Dolly zoom","Static locked off","Handheld natural","Fast cut","Slow motion 120fps","Time-lapse","Zoom in","Zoom out"]
-  },
-  duration:{
-    photo:[],
-    video:["5 seconds","10 seconds","15 seconds","30 seconds","60 seconds"]
-  },
-  color:{
-    photo:["Moody desaturated","Warm golden tones","Cool blue tones","High contrast B&W","Pastel soft","Neon vivid","Teal & orange","Green tones","Pink & purple","Earthy browns","Monochromatic","Film grain look","Cross processed"],
-    video:["Moody desaturated","Warm filmic","Cool cinematic","Teal & orange LUT","High contrast","B&W","Neon vivid","Pastel dreamy","Film grain"]
-  },
-  quality:{
-    photo:["8K ultra HD","RAW photo","Hyper-detailed","Award winning photo","Shot on Sony A7R V","Shot on Hasselblad","Shot on Leica","Professional retouching","National Geographic style","Vogue editorial","Unreal Engine 5","Octane Render","Ray tracing"],
-    video:["4K","8K","Dolby Vision HDR","Shot on RED camera","Shot on ARRI Alexa","Anamorphic lens flares","Film grain","High frame rate","Cinematic color grade","DCI color space"]
-  },
-  negative:{
-    photo:["blurry","low quality","watermark","text on image","ugly","deformed","extra limbs","bad anatomy","overexposed","underexposed","noisy","pixelated","duplicate","cropped","out of frame"],
-    video:["blurry","low quality","watermark","text","ugly","deformed","jerky motion","flickering","overexposed","low resolution","static / no motion"]
-  },
-  camera_body:{
-    photo:["ARRI Alexa 35","ARRI Alexa Mini LF","RED Komodo 6K","RED Monstro 8K","Sony Venice 2","Sony FX9","Blackmagic URSA 12K","Canon EOS C70","Panavision DXL2","IMAX 15-perf","Super 16mm film","35mm film","Kodak Vision3 500T","Fuji Eterna 500"],
-    video:["ARRI Alexa 35","ARRI Alexa Mini LF","RED Komodo 6K","RED Monstro 8K","Sony Venice 2","Sony FX9","Blackmagic URSA 12K","Panavision DXL2","IMAX 15-perf","Super 16mm film","35mm film","Kodak Vision3 500T"]
-  },
-  lens:{
-    photo:["Anamorphic 2x squeeze","Spherical prime","Panavision Ultra Speed","Zeiss Master Prime","Leica Summicron","Cooke S4","Vintage Soviet Helios 44","Canon K35 vintage","Sigma Cine 40mm T1.5","Angénieux zoom","Ultra Panavision 70","Tilt-shift lens","Macro probe lens","Lensbaby soft focus","Fisheye 8mm","Super Takumar 50mm f1.4"],
-    video:["Anamorphic 2x squeeze","Spherical prime","Panavision Ultra Speed","Zeiss Master Prime","Cooke S4","Leica Summicron","Vintage Canon K35","Sigma Cine primes","Angénieux zoom","Ultra Panavision 70","Tilt-shift","Macro probe lens"]
-  }
+var D={
+  shot:{p:["Extreme close-up","Close-up","Medium close-up","Medium shot","Medium wide","Wide shot","Extreme wide","Low angle","High angle","Bird's eye view","Worm's eye view","Dutch angle","Over the shoulder","Point of view","Two shot","Profile shot","Backlit silhouette","Cowboy shot"],v:["Extreme close-up","Close-up","Medium shot","Wide establishing","Low angle","High angle","Bird's eye view","Over the shoulder","POV shot","Two shot","Profile","Backlit silhouette"]},
+  lighting:{p:["Golden hour","Blue hour","Sunset","Sunrise","Harsh midday sun","Overcast soft light","Studio softbox","Rembrandt lighting","Backlit / silhouette","Neon lights","Candlelight","Moonlight","Bioluminescence","God rays","Volumetric light","Hard shadows","Diffused light"],v:["Golden hour","Blue hour","Night neon","Day exterior","Interior artificial","Candlelight","Volumetric fog","Backlit dramatic","Studio lighting"]},
+  mood:{p:["Melancholic","Euphoric","Mysterious","Peaceful","Epic","Tense","Romantic","Lonely","Hopeful","Dark","Playful","Nostalgic","Eerie","Powerful","Serene","Dreamy","Raw / gritty","Ethereal","Cozy"],v:["Epic","Emotional","Mysterious","Tense","Romantic","Dark","Hopeful","Dreamy","Energetic","Melancholic","Surreal","Inspiring"]},
+  camera_body:{p:["ARRI Alexa 35","ARRI Alexa Mini LF","RED Komodo 6K","RED Monstro 8K","Sony Venice 2","Sony FX9","Blackmagic URSA 12K","Canon EOS C70","Panavision DXL2","IMAX 15-perf","Super 16mm film","35mm film","Kodak Vision3 500T","Fuji Eterna 500"],v:["ARRI Alexa 35","ARRI Alexa Mini LF","RED Komodo 6K","RED Monstro 8K","Sony Venice 2","Sony FX9","Blackmagic URSA 12K","Panavision DXL2","IMAX 15-perf","Super 16mm film","35mm film","Kodak Vision3 500T"]},
+  lens:{p:["Anamorphic 2x squeeze","Spherical prime","Panavision Ultra Speed","Zeiss Master Prime","Leica Summicron","Cooke S4","Vintage Soviet Helios 44","Canon K35 vintage","Sigma Cine 40mm T1.5","Angénieux zoom","Ultra Panavision 70","Tilt-shift lens","Macro probe lens","Lensbaby soft focus","Super Takumar 50mm f1.4"],v:["Anamorphic 2x squeeze","Spherical prime","Panavision Ultra Speed","Zeiss Master Prime","Cooke S4","Leica Summicron","Vintage Canon K35","Sigma Cine primes","Angénieux zoom","Ultra Panavision 70","Tilt-shift","Macro probe lens"]},
+  color:{p:["Moody desaturated","Warm golden tones","Cool blue tones","High contrast B&W","Pastel soft","Neon vivid","Teal & orange","Green tones","Pink & purple","Earthy browns","Monochromatic","Film grain look","Cross processed"],v:["Moody desaturated","Warm filmic","Cool cinematic","Teal & orange LUT","High contrast","B&W","Neon vivid","Pastel dreamy","Film grain"]},
+  motion:{p:[],v:["Slow push in","Pull back reveal","Orbit / arc shot","Crane up","Crane down","Pan left","Pan right","Tilt up","Tilt down","Dolly zoom","Static locked off","Handheld natural","Fast cut","Slow motion 120fps","Time-lapse","Zoom in","Zoom out"]},
+  duration:{p:[],v:["5 seconds","10 seconds","15 seconds","30 seconds","60 seconds"]},
+  negative:{p:["blurry","low quality","watermark","text on image","ugly","deformed","extra limbs","bad anatomy","overexposed","underexposed","noisy","pixelated","duplicate","cropped","out of frame"],v:["blurry","low quality","watermark","text","ugly","deformed","jerky motion","flickering","overexposed","low resolution","static / no motion"]}
 };
 
-var refImageBase64 = null;
-var refImageMediaType = null;
-
-function loadRefImage(e){
-  var file=e.target.files[0];
-  if(!file)return;
-  if(file.size>4*1024*1024){alert("Zdjęcie za duże. Max 4MB.");return;}
-  var reader=new FileReader();
-  reader.onload=function(ev){
-    var result=ev.target.result;
-    refImageBase64=result.split(",")[1];
-    refImageMediaType=file.type||"image/jpeg";
-    document.getElementById("ref-img").src=result;
-    document.getElementById("ref-preview").classList.remove("hidden");
-    document.getElementById("ref-upload-area").style.display="none";
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearRef(){
-  refImageBase64=null;refImageMediaType=null;
-  document.getElementById("ref-img").src="";
-  document.getElementById("ref-preview").classList.add("hidden");
-  document.getElementById("ref-upload-area").style.display="block";
-  document.getElementById("ref-input").value="";
-}
-
-function init(){
-  loadApiKey();
-  renderAll();
-  updateModeUI();
-}
-
-function renderAll(){
-  ['style','lighting','mood','camera','color','quality','motion','duration','negative','camera_body','lens'].forEach(function(sec){renderChips(sec);});
-}
-
+function init(){loadApiKey();renderAll();updMode();}
+function renderAll(){['shot','lighting','mood','camera_body','lens','color','motion','duration','negative'].forEach(function(s){renderChips(s);});}
 function renderChips(sec){
-  var el=document.getElementById("chips-"+sec);
-  if(!el)return;
-  var items=DATA[sec][mode]||[];
+  var el=document.getElementById("chips-"+sec);if(!el)return;
+  var key=mode==="photo"?"p":"v";
+  var items=D[sec]?D[sec][key]||[]:[];
   if(!items.length){el.innerHTML="";return;}
-  var html="";
-  items.forEach(function(item){
-    var k=sec+"_"+item;
-    var cls=sel[k]?(mode==="photo"?"sel-photo":"sel-video"):"";
-    html+="<button class=\"chip "+cls+"\" onclick=\"toggle('"+sec+"','"+escQ(item)+"')\">"+item+"</button>";
+  var h="";
+  items.forEach(function(it){
+    var k=sec+"_"+it;
+    var cls=sel[k]?(mode==="photo"?"sp":"sv"):"";
+    h+="<button class='chip "+cls+"' onclick='tog(\""+sec+"\",\""+it.replace(/"/g,"&quot;").replace(/'/g,"&#39;")+"\")'>"+ it+"</button>";
   });
-  el.innerHTML=html;
+  el.innerHTML=h;
 }
-
-function escQ(s){return s.replace(/'/g,"\\'");}
-
-function toggle(sec,item){
+function tog(sec,item){
   var k=sec+"_"+item;
   if(sel[k])delete sel[k];else sel[k]=item;
   renderChips(sec);
+  if(sec==="camera_body"){
+    var has=Object.keys(sel).some(function(k){return k.startsWith("camera_body_");});
+    var ls=document.getElementById("sec-lens");if(ls)ls.style.display=has?"block":"none";
+    if(!has)clrSec("lens");
+  }
 }
-
-function clearSec(sec){
+function clrSec(sec){
   Object.keys(sel).forEach(function(k){if(k.startsWith(sec+"_"))delete sel[k];});
   renderChips(sec);
+  if(sec==="camera_body"){var ls=document.getElementById("sec-lens");if(ls)ls.style.display="none";clrSec("lens");}
 }
-
 function setMode(m){
-  mode=m;
-  sel={};
+  mode=m;sel={};
   document.getElementById("mode-photo").classList.toggle("active",m==="photo");
   document.getElementById("mode-video").classList.toggle("active",m==="video");
-  renderAll();
-  updateModeUI();
-  document.getElementById("output-text").textContent="Wybierz opcje i kliknij Generuj z AI...";
-  document.getElementById("output-text").className="output-text empty";
-  document.getElementById("neg-box").classList.add("hidden");
-  currentPrompt="";currentNeg="";
+  var ls=document.getElementById("sec-lens");if(ls)ls.style.display="none";
+  renderAll();updMode();
+  var el=document.getElementById("out-txt");el.textContent="Wybierz opcje i kliknij Generuj...";el.className="outtxt empty";
+  document.getElementById("negbox").classList.add("hidden");
+  curP="";curN="";
+}
+function updMode(){
+  var v=mode==="video";
+  document.querySelectorAll(".vonly").forEach(function(el){el.classList.toggle("show",v);});
+  document.getElementById("gen-btn").className="gbtn "+(v?"video":"photo");
+  document.getElementById("otags").innerHTML=v?"<span class='otag kl'>Kling</span>":"<span class='otag nb'>Soul Cinema</span>";
+}
+function getSel(sec){var o=[];Object.keys(sel).forEach(function(k){if(k.startsWith(sec+"_"))o.push(sel[k]);});return o;}
+function updateCC(){document.getElementById("char-count").textContent=document.getElementById("subject-input").value.length+"/400";}
+function loadRef(e){
+  var f=e.target.files[0];if(!f)return;
+  if(f.size>4194304){alert("Max 4MB.");return;}
+  var r=new FileReader();
+  r.onload=function(ev){
+    var res=ev.target.result;refB64=res.split(",")[1];refMime=f.type||"image/jpeg";
+    document.getElementById("ref-img").src=res;
+    document.getElementById("ref-prev").classList.remove("hidden");
+    document.getElementById("ref-area").style.display="none";
+  };
+  r.readAsDataURL(f);
+}
+function clearRef(){
+  refB64=null;refMime=null;
+  document.getElementById("ref-img").src="";
+  document.getElementById("ref-prev").classList.add("hidden");
+  document.getElementById("ref-area").style.display="block";
+  document.getElementById("ref-input").value="";
 }
 
-function updateModeUI(){
-  var isV=mode==="video";
-  document.querySelectorAll(".video-only").forEach(function(el){el.classList.toggle("show",isV);});
-  var btn=document.getElementById("gen-btn");
-  btn.className="gen-btn "+(isV?"video":"photo");
-  var tags=document.getElementById("output-tags");
-  tags.innerHTML=isV
-    ?"<span class=\"otag kl\">Kling</span>"
-    :"<span class=\"otag nb\">Nano Banana</span><span class=\"otag nb\" style=\"opacity:0.45\">Midjourney</span>";
-}
+var SYS_PHOTO="You are an expert prompt engineer for Higgsfield Soul Cinema. Your job is to write prompts that make Soul Cinema output look like real 35mm film stills — not stock photos.\n\nBEFORE WRITING — what KILLS the cinematic look:\n- NEVER: 'A warm, intimate shot captures...' — stock photo language\n- NEVER: 'smooth skin', 'glowing skin', 'perfect complexion'\n- NEVER: long descriptive prose\n- NEVER: 'serene', 'dreamy', 'tranquil' mood adjectives\n- NEVER: HEX color values\n- NEVER: more than 95 words\n\nWHAT MAKES SOUL CINEMA LOOK CINEMATIC:\n- Light as physical beam entering frame, creating blown highlights, dust visible\n- Deep crushed blacks in corners — not lifted gray shadows\n- High or low camera angle — never flat eye-level\n- Grain heaviest in shadow areas\n- Foreground element slightly soft\n- Cold blues in shadows, warm only where light actually hits\n\nSTRUCTURE: [SHOT TYPE]. [SUBJECT + worn physical details]. [ENVIRONMENT]. [DIRECT LIGHT physically entering frame + blown highlights]. [DEEP SHADOWS — crushed blacks]. [DUST/GRAIN/IMPERFECTION]. [SHALLOW DOF element]. [COLOR — cold shadows / warm in beam]. [3-4 staccato mood words].\n\nEXAMPLE:\n\"High angle medium shot. Young woman on scarred hardwood floor, oversized wool sweater. Direct afternoon sunlight cuts through window — beam hits notebook, blown white, rakes floor in golden stripe. Deep shadows consume background, corners near-black. Dust motes in light shaft. Foreground floorboards slightly out of focus. Skin pores visible. 35mm grain heaviest in shadows. Cold blue in shadows, warm amber in beam only. Quiet. Heavy. Still.\"\n\nMANDATORY EVERY PROMPT: (1) high/low/dutch angle, (2) direct light beam in frame, (3) crushed blacks, (4) dust motes, (5) 35mm grain in shadows, (6) skin pores visible, (7) specific soft foreground element, (8) cold/warm split.\n\nFORMAT: prompt text ONLY. Short fragmented sentences 5-10 words. 75-95 words. End 3-4 staccato words. New line: NEGATIVE: smooth skin, airbrushed, stock photo, lifted shadows, flat gray shadows, overlit, even lighting, HDR, digital clean, warm filter, perfect sharpness, studio light, watermark, CGI — plus user avoid list";
 
-function getSelected(sec){
-  var out=[];
-  Object.keys(sel).forEach(function(k){if(k.startsWith(sec+"_"))out.push(sel[k]);});
-  return out;
-}
+var SYS_VIDEO="You are an expert prompt engineer for Kling AI cinematic video generation.\n\nRules:\n- Output ONLY the prompt. Zero preamble.\n- Structure: [Camera move] + [Subject action] + [Atmosphere/lighting] + [Technical]\n- Start with camera behavior\n- Specific subject motion with strong verbs\n- Light as physical behavior\n- Lens feel: 'anamorphic bokeh', 'shallow DOF', '24fps filmic motion'\n- Color grade description\n- 60-90 words. One continuous shot.\n- New line: NEGATIVE: jump cuts, flickering, overexposed, static, low quality, blurry, watermark — plus user avoid list";
 
-function updateCharCount(){
-  var v=document.getElementById("subject-input").value.length;
-  document.getElementById("char-count").textContent=v+"/400";
-}
-
-/* AI GENERATION */
-async function generatePrompt(){
-  var apiKey=getApiKey();
-  if(!apiKey){alert("Wpisz i zapisz klucz API Anthropic.");return;}
-  if(isLoading)return;
-
-  var subject=(document.getElementById("subject-input").value||"").trim();
-  var style=getSelected("style");
-  var lighting=getSelected("lighting");
-  var mood=getSelected("mood");
-  var camera=getSelected("camera");
-  var color=getSelected("color");
-  var quality=getSelected("quality");
-  var motion=getSelected("motion");
-  var duration=getSelected("duration");
-  var negative=getSelected("negative");
-  var camera_body=getSelected("camera_body");
-  var lens=getSelected("lens");
-
-  var hasInput=subject||style.length||lighting.length||mood.length||camera.length||color.length||quality.length||motion.length;
-  if(!hasInput){alert("Wybierz co najmniej jedną opcję lub wpisz opis sceny.");return;}
-
-  isLoading=true;
-  var btn=document.getElementById("gen-btn");
-  btn.innerHTML="<div class=\"spinner\"></div> Generuję...";
-  btn.disabled=true;
-
-  var outEl=document.getElementById("output-text");
-  outEl.innerHTML="<div class=\"spinner\"></div> Claude tworzy prompt...";
-  outEl.className="output-text loading";
-
-  var userMsg="Create a professional AI image generation prompt in English based on these selected parameters:\n\n";
-  if(subject) userMsg+="Scene description: "+subject+"\n";
-  if(style.length) userMsg+="Style: "+style.join(", ")+"\n";
-  if(lighting.length) userMsg+="Lighting: "+lighting.join(", ")+"\n";
-  if(mood.length) userMsg+="Mood/atmosphere: "+mood.join(", ")+"\n";
-  if(camera.length) userMsg+="Camera/composition: "+camera.join(", ")+"\n";
-  if(color.length) userMsg+="Color palette: "+color.join(", ")+"\n";
-  if(quality.length) userMsg+="Quality/technical: "+quality.join(", ")+"\n";
-  if(camera_body.length) userMsg+="Camera body / film stock: "+camera_body.join(", ")+"\n";
-  if(lens.length) userMsg+="Lens: "+lens.join(", ")+"\n";
-  if(motion.length&&mode==="video") userMsg+="Camera motion: "+motion.join(", ")+"\n";
-  if(duration.length&&mode==="video") userMsg+="Duration: "+duration[0]+"\n";
-  if(negative.length) userMsg+="\nThings to avoid: "+negative.join(", ")+"\n";
-
-  userMsg+="\nTarget platform: "+(mode==="video"?"Kling AI (video generation)":"Nano Banana / Midjourney (image generation)");
-
-  var systemPrompt=mode==="photo"
-    ? "You are a world-class cinematographer and AI prompt engineer specializing in Nano Banana image generation. Your sole purpose is to craft cinematic, film-quality prompts that feel like stills from high-budget movies — think Roger Deakins or Emmanuel Lubezki visual language.\n\nRules:\n- Output the prompt text ONLY. No explanations, no labels, no preamble, nothing else.\n- Feel like a director vision note combined with a DP technical brief\n- Lead with the most cinematic visual element\n- Weave in lens characteristics, depth of field, film stock feel, and color grade naturally\n- Evoke emotion and story — every prompt hints at a larger narrative\n- 60-100 words for main prompt — precise, dense, evocative. Never a dry list.\n- Reference real cinematographic techniques: anamorphic bokeh, lens flares, film grain, practical lighting\n- Favor: motivated lighting, layered composition, atmospheric haze, textural shadows\n- After the main prompt write on a new line: NEGATIVE: then add standard quality negatives like: digital look, oversaturated, flat lighting, plastic skin, stock photo, amateur, watermark — plus the user avoid list"
-    : "You are a world-class film director and AI video prompt engineer specializing in Kling AI cinematic video generation. You write shot descriptions that feel like they come from a professional film brief.\n\nRules:\n- Output the prompt text ONLY. No explanations, no labels, no preamble, nothing else.\n- Describe the scene as a single continuous cinematic shot\n- Lead with the visual subject, then camera movement, then atmosphere\n- Make motion feel intentional — every camera move has purpose\n- Reference real cinematographic language: rack focus, motivated push, floating steadicam, handheld urgency\n- Include lighting quality, color temperature, texture naturally\n- 60-90 words — dense and directorial, never a list\n- After the main prompt write on a new line: NEGATIVE: then add: shaky amateur footage, jump cuts, overexposed, static, low quality, blurry, flickering, watermark — plus the user avoid list";
-
+async function gen(){
+  var k=getKey();if(!k){alert("Wpisz i zapisz klucz API.");return;}if(loading)return;
+  var subj=(document.getElementById("subject-input").value||"").trim();
+  var shot=getSel("shot"),lit=getSel("lighting"),mood=getSel("mood"),cam=getSel("camera_body"),lens=getSel("lens"),col=getSel("color"),mot=getSel("motion"),dur=getSel("duration"),neg=getSel("negative");
+  if(!subj&&!shot.length&&!lit.length&&!mood.length&&!cam.length&&!col.length){alert("Wybierz opcję lub wpisz opis.");return;}
+  loading=true;
+  var btn=document.getElementById("gen-btn");btn.innerHTML="<div class='spinner'></div> Generuję...";btn.disabled=true;
+  var el=document.getElementById("out-txt");el.innerHTML="<div class='spinner'></div> Claude tworzy prompt...";el.className="outtxt loading";
+  var msg="Create a professional AI prompt based on these parameters:\n\n";
+  if(subj)msg+="Scene: "+subj+"\n";
+  if(shot.length)msg+="Shot type: "+shot.join(", ")+"\n";
+  if(lit.length)msg+="Lighting: "+lit.join(", ")+"\n";
+  if(mood.length)msg+="Mood: "+mood.join(", ")+"\n";
+  if(cam.length)msg+="Camera: "+cam.join(", ")+"\n";
+  if(lens.length)msg+="Lens: "+lens.join(", ")+"\n";
+  if(col.length)msg+="Color: "+col.join(", ")+"\n";
+  if(mot.length&&mode==="video")msg+="Motion: "+mot.join(", ")+"\n";
+  if(dur.length&&mode==="video")msg+="Duration: "+dur[0]+"\n";
+  if(neg.length)msg+="\nAvoid: "+neg.join(", ")+"\n";
+  msg+="\nPlatform: "+(mode==="video"?"Kling AI":"Nano Banana / Soul Cinema");
   try{
-    var resp=await fetch("https://api.anthropic.com/v1/messages",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "x-api-key":apiKey,
-        "anthropic-version":"2023-06-01",
-        "anthropic-dangerous-direct-browser-access":"true"
-      },
-      body:JSON.stringify({
-        model:"claude-sonnet-4-20250514",
-        max_tokens:700,
-        system:systemPrompt,
-        messages:[{role:"user",content:refImageBase64?[
-          {type:"image",source:{type:"base64",media_type:refImageMediaType,data:refImageBase64}},
-          {type:"text",text:"This is the reference image. Analyze its cinematographic qualities — lighting setup, color grading, lens characteristics, depth of field, atmosphere, and composition style. Then use these qualities as the primary foundation for the prompt, combined with the parameters below:\n\n"+userMsg}
-        ]:userMsg}]
-      })
-    });
-
-    if(!resp.ok){
-      var err=await resp.json().catch(function(){return {};});
-      throw new Error(err.error&&err.error.message?err.error.message:"HTTP "+resp.status);
-    }
-
-    var data=await resp.json();
-    var fullText=data.content&&data.content[0]?data.content[0].text:"";
-
-    var parts=fullText.split(/\nNEGATIVE:/i);
-    var mainPrompt=parts[0].trim();
-    var negPrompt=parts[1]?parts[1].trim():"";
-
-    currentPrompt=mainPrompt;
-    currentNeg=negPrompt;
-
-    outEl.textContent=mainPrompt;
-    outEl.className="output-text";
-
-    var negBox=document.getElementById("neg-box");
-    if(negPrompt){
-      document.getElementById("neg-text").textContent=negPrompt;
-      negBox.classList.remove("hidden");
-    } else {
-      negBox.classList.add("hidden");
-    }
-
-  } catch(err){
-    outEl.textContent="Błąd: "+err.message;
-    outEl.className="output-text empty";
-    console.error(err);
-  }
-
-  isLoading=false;
-  btn.innerHTML="✦ Generuj z AI";
-  btn.disabled=false;
+    var resp=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:700,system:mode==="photo"?SYS_PHOTO:SYS_VIDEO,messages:[{role:"user",content:refB64?[{type:"image",source:{type:"base64",media_type:refMime,data:refB64}},{type:"text",text:"Reference image for cinematographic style. Analyze its lighting, color grade, lens, atmosphere. Use as primary foundation with these parameters:\n\n"+msg}]:msg}]})});
+    if(!resp.ok){var er=await resp.json().catch(function(){return{};});throw new Error(er.error&&er.error.message?er.error.message:"HTTP "+resp.status);}
+    var d=await resp.json();
+    var txt=d.content&&d.content[0]?d.content[0].text:"";
+    var pts=txt.split(/\nNEGATIVE:/i);
+    curP=pts[0].trim();curN=pts[1]?pts[1].trim():"";
+    el.textContent=curP;el.className="outtxt";
+    var nb=document.getElementById("negbox");
+    if(curN){document.getElementById("negtxt").textContent=curN;nb.classList.remove("hidden");}else{nb.classList.add("hidden");}
+  }catch(err){el.textContent="Błąd: "+err.message;el.className="outtxt empty";}
+  loading=false;btn.innerHTML="✦ Generuj prompt AI";btn.disabled=false;
 }
 
-/* COPY */
-function copyPrompt(){
-  if(!currentPrompt){return;}
-  var full=currentPrompt+(currentNeg?"\n\nNegative: "+currentNeg:"");
-  var btn=document.getElementById("copy-btn");
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(full).then(function(){
-      btn.textContent="✓ Skopiowano!";btn.classList.add("green");
-      setTimeout(function(){btn.textContent="📋 Kopiuj";btn.classList.remove("green");},2000);
-    }).catch(function(){fallbackCopy(full,btn);});
-  } else {fallbackCopy(full,btn);}
+function copyP(){
+  if(!curP)return;
+  var full=curP+(curN?"\n\nNegative: "+curN:"");
+  var b=document.getElementById("copy-btn");
+  function ok(){b.textContent="✓ Skopiowano!";b.classList.add("green");setTimeout(function(){b.textContent="📋 Kopiuj";b.classList.remove("green");},2000);}
+  if(navigator.clipboard){navigator.clipboard.writeText(full).then(ok).catch(function(){fb(full,ok);});}else{fb(full,ok);}
 }
-function fallbackCopy(txt,btn){
-  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
-  document.body.appendChild(ta);ta.select();
-  try{document.execCommand("copy");btn.textContent="✓ Skopiowano!";btn.classList.add("green");setTimeout(function(){btn.textContent="📋 Kopiuj";btn.classList.remove("green");},2000);}catch(e){}
-  document.body.removeChild(ta);
+function fb(t,ok){var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){}document.body.removeChild(ta);}
+
+function saveH(){
+  if(!curP)return;
+  var e={id:Date.now(),mode:mode,text:curP,neg:curN,time:new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"}),date:new Date().toLocaleDateString("pl-PL")};
+  hist.unshift(e);if(hist.length>60)hist=hist.slice(0,60);
+  try{localStorage.setItem("pc4_h",JSON.stringify(hist));}catch(e){}
+  var b=document.getElementById("save-btn");b.textContent="✓ Zapisano!";b.classList.add("green");
+  setTimeout(function(){b.textContent="💾 Zapisz";b.classList.remove("green");},2000);
+  if(showH)renderH();
 }
 
-/* HISTORY */
-function saveHistory(){
-  if(!currentPrompt)return;
-  var entry={id:Date.now(),mode:mode,text:currentPrompt,neg:currentNeg,time:new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"}),date:new Date().toLocaleDateString("pl-PL")};
-  historyArr.unshift(entry);
-  if(historyArr.length>60)historyArr=historyArr.slice(0,60);
-  try{localStorage.setItem("pc2_history",JSON.stringify(historyArr));}catch(e){}
-  var btn=document.getElementById("save-btn");
-  btn.textContent="✓ Zapisano!";btn.classList.add("green");
-  setTimeout(function(){btn.textContent="💾 Zapisz";btn.classList.remove("green");},2000);
+function toggleH(){
+  showH=!showH;
+  document.getElementById("bpanel").classList.toggle("hide",showH);
+  document.getElementById("hpanel").classList.toggle("show",showH);
+  document.getElementById("hbtn").classList.toggle("active",showH);
+  document.getElementById("rtitle").textContent=showH?"Historia":"Opcje promptu";
+  document.getElementById("rsub").textContent=showH?"Kliknij aby załadować prompt":"Wybierz parametry — Claude zbuduje profesjonalny prompt";
+  if(showH)renderH();
 }
 
-function renderHistory(){
-  var el=document.getElementById("history-list");
-  if(!historyArr.length){el.innerHTML="<div class=\"empty-state\">Brak zapisanych promptów</div>";return;}
-  var html="";
-  historyArr.forEach(function(item){
-    html+="<div class=\"history-item\" onclick=\"loadHistory("+item.id+")\"><div class=\"hi-top\"><span class=\"hi-badge "+item.mode+"\">"+( item.mode==="photo"?"Zdjęcie":"Video")+"</span><span class=\"hi-time\">"+item.date+" "+item.time+"</span></div><div class=\"hi-text\">"+item.text+"</div></div>";
+function renderH(){
+  var el=document.getElementById("hlist");
+  if(!hist.length){el.innerHTML="<div class='empty-state'>Brak zapisanych promptów</div>";return;}
+  var h="";
+  hist.forEach(function(it){
+    h+="<div class='hi' onclick='loadH("+it.id+")'><div class='hitop'><span class='hibadge "+it.mode+"'>"+(it.mode==="photo"?"Zdjęcie":"Video")+"</span><span class='hitime'>"+it.date+" "+it.time+"</span></div><div class='hitxt'>"+it.text+"</div></div>";
   });
-  el.innerHTML=html;
+  el.innerHTML=h;
 }
 
-function loadHistory(id){
-  var item=historyArr.find(function(h){return h.id===id;});
-  if(!item)return;
-  currentPrompt=item.text;currentNeg=item.neg||"";
-  var el=document.getElementById("output-text");
-  el.textContent=item.text;el.className="output-text";
-  var nb=document.getElementById("neg-box");
-  if(item.neg){document.getElementById("neg-text").textContent=item.neg;nb.classList.remove("hidden");}
-  else{nb.classList.add("hidden");}
-  switchTab("builder");
+function loadH(id){
+  var it=hist.find(function(h){return h.id===id;});if(!it)return;
+  curP=it.text;curN=it.neg||"";
+  var el=document.getElementById("out-txt");el.textContent=it.text;el.className="outtxt";
+  var nb=document.getElementById("negbox");
+  if(it.neg){document.getElementById("negtxt").textContent=it.neg;nb.classList.remove("hidden");}else{nb.classList.add("hidden");}
+  toggleH();
 }
 
-function clearHistory(){
+function clrH(){
   if(!confirm("Wyczyścić historię?"))return;
-  historyArr=[];
-  try{localStorage.removeItem("pc2_history");}catch(e){}
-  renderHistory();
+  hist=[];try{localStorage.removeItem("pc4_h");}catch(e){}renderH();
 }
 
 function resetAll(){
   sel={};
   document.getElementById("subject-input").value="";
   document.getElementById("char-count").textContent="0/400";
-  renderAll();
-  currentPrompt="";currentNeg="";
-  var el=document.getElementById("output-text");
-  el.textContent="Wybierz opcje i kliknij Generuj z AI...";el.className="output-text empty";
-  document.getElementById("neg-box").classList.add("hidden");
+  var ls=document.getElementById("sec-lens");if(ls)ls.style.display="none";
+  renderAll();curP="";curN="";
+  var el=document.getElementById("out-txt");el.textContent="Wybierz opcje i kliknij Generuj...";el.className="outtxt empty";
+  document.getElementById("negbox").classList.add("hidden");
   clearRef();
-}
-
-function switchTab(tab){
-  document.querySelectorAll(".tab").forEach(function(el){el.classList.remove("active");});
-  document.querySelectorAll(".tab-content").forEach(function(el){el.classList.remove("active");});
-  document.getElementById("tab-"+tab).classList.add("active");
-  document.getElementById("content-"+tab).classList.add("active");
-  if(tab==="history")renderHistory();
 }
 
 window.onload=init;
