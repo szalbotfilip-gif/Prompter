@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PromptCraft AI</title>
+<title>CinePrompt</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -16,10 +16,10 @@
   --red:#f87171;--red-dim:rgba(248,113,113,0.12);
   --lw:390px;
 }
-body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);color:var(--t1);height:100vh;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);color:var(--t1);height:100vh;overflow:hidden;display:flex;justify-content:center}
 body::before{content:'';position:fixed;top:-20%;left:-10%;width:50%;height:50%;background:radial-gradient(ellipse,rgba(120,80,220,0.08) 0%,transparent 65%);pointer-events:none;z-index:0}
 body::after{content:'';position:fixed;bottom:-10%;right:-5%;width:40%;height:40%;background:radial-gradient(ellipse,rgba(200,100,40,0.06) 0%,transparent 65%);pointer-events:none;z-index:0}
-.layout{display:flex;height:100vh;position:relative;z-index:1}
+.layout{display:flex;height:100vh;position:relative;z-index:1;width:100%;max-width:1280px;box-shadow:0 0 0 1px rgba(255,255,255,0.04)}
 .lpanel{width:var(--lw);min-width:var(--lw);height:100vh;display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--bg2)}
 .lhdr{padding:18px 18px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
 .logo-row{display:flex;align-items:center;gap:9px;margin-bottom:13px}
@@ -127,7 +127,7 @@ body::after{content:'';position:fixed;bottom:-10%;right:-5%;width:40%;height:40%
     <div class="lhdr">
       <div class="logo-row">
         <div class="logo-ico">✦</div>
-        <div><h1>PromptCraft AI</h1><p>Soul Cinema &amp; Kling generator</p></div>
+        <div><h1>CinePrompt</h1><p>cinematic magic by Filo</p></div>
       </div>
       <div class="mode-toggle">
         <button class="mbtn photo active" id="mode-photo" onclick="setMode('photo')"><div class="mdot"></div> Zdjęcie</button>
@@ -187,7 +187,7 @@ body::after{content:'';position:fixed;bottom:-10%;right:-5%;width:40%;height:40%
 
   <div class="rpanel">
     <div class="rhdr">
-      <div><h2 id="rtitle">Opcje promptu</h2><p id="rsub">Wybierz parametry — Claude zbuduje profesjonalny prompt</p></div>
+      <div><h2 id="rtitle">Opcje promptu</h2><p id="rsub"></p></div>
       <button class="hbtn" id="hbtn" onclick="toggleH()">Historia</button>
     </div>
 
